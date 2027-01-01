@@ -44,6 +44,12 @@
   .hidden{display:none}
   .rankbox{background:rgba(255,209,102,.14);border:1px solid rgba(255,209,102,.5);border-radius:14px;padding:14px;margin-top:14px;text-align:center;line-height:1.65}
   .rankbox small{display:block;color:#e8e2ff;font-size:13px;margin-top:4px}
+  .levelgauge{max-width:420px;margin:10px auto 4px;text-align:left}
+  .levelgauge-top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:900;color:#ffe9ad}
+  .levelgauge-top .lv{font-size:19px;color:#ffd166}
+  .levelgauge-bar{height:14px;background:rgba(255,255,255,.18);border:1px solid rgba(255,209,102,.55);border-radius:99px;overflow:hidden;margin-top:5px}
+  .levelgauge-fill{height:100%;background:linear-gradient(90deg,#ffd166,#ff9f43,#ff6b9d);border-radius:99px;transition:width .5s}
+  .levelgauge-next{font-size:12.5px;color:#e8e2ff;margin-top:4px;text-align:center}
   .fungrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
   .modebtn{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);color:#fff;border-radius:14px;padding:15px 10px;cursor:pointer;text-align:center;font-size:16px;font-weight:800;line-height:1.45}
   .modebtn small{display:block;font-size:12px;font-weight:600;color:#cfc8ff;margin-top:4px}
@@ -513,7 +519,7 @@ async function fetchRankingAll(app,season){
     if(k==='히나게임즈')return;
     if(!byNick[k]||x.day>byNick[k].day)byNick[k]=x;
   });
-  return Object.keys(byNick).map(k=>byNick[k]).sort((a,b)=>b.points-a.points);
+  return Object.keys(byNick).map(k=>byNick[k]).sort((a,b)=>(levelOf(b.points)-levelOf(a.points))||(b.points-a.points));
 }
 function rankingHTML(list){
   if(!list.length)return '아직 순위가 없어요. 닉네임을 정하고 출석하면 자동으로 올라가고, 오늘 점수는 내일부터 보여요!';
@@ -524,7 +530,8 @@ function rankingHTML(list){
     'display:block;background:linear-gradient(135deg,#fde8d7,#f3c08a 55%,#b45309);color:#3a1c00;border-radius:12px;padding:7px 12px;margin:4px 0;font-size:19px;font-weight:900;box-shadow:0 2px 10px rgba(180,83,9,.45)'
   ];
   return list.map((x,i)=>{
-    const line=(medals[i]||(i+1)+'위')+' <b style="font-size:'+(i===0?'23px':'20px')+';font-weight:900">'+x.nick.replace(/[<>&"]/g,'')+'</b> · '+rankInfo(x.points).cur.name+' · '+x.points.toLocaleString()+'점';
+    const rk=rankInfo(x.points);
+    const line=(medals[i]||(i+1)+'위')+' <b style="font-size:'+(i===0?'23px':'20px')+';font-weight:900">'+x.nick.replace(/[<>&"]/g,'')+'</b> '+rankBadge(rk.cur,i===0?36:30)+' Lv.'+levelOf(x.points)+' '+rk.cur.name+' · '+x.points.toLocaleString()+'점';
     return i<3?'<span style="'+rowStyles[i]+'">'+line+'</span>':line;
   }).join('<br>');
 }
@@ -540,7 +547,7 @@ async function loadRanking(){
       else if(myNick){
         const pts=getRankData().points||0;
         const others=all.filter(x=>normNick(x.nick)!==normNick(myNick));
-        const myPos=others.filter(x=>x.points>pts).length+1;
+        const myPos=others.filter(x=>levelOf(x.points)>levelOf(pts)||(levelOf(x.points)===levelOf(pts)&&x.points>pts)).length+1;
         const inList=list.some(x=>normNick(x.nick)===normNick(myNick));
         myEl.textContent=' · 🏆 '+(inList?'현재 ':'예상 ')+myPos+'위'+(inList?'':' (내일 반영)');
       }else myEl.textContent='';
@@ -616,6 +623,13 @@ function rankInfo(points){
   let cur=RANKS[0],next=null;
   for(let i=0;i<RANKS.length;i++){if(points>=RANKS[i].need)cur=RANKS[i];else{next=RANKS[i];break}}
   return {cur,next,toNext:next?next.need-points:0,points};
+}
+function levelOf(points){return 1+Math.floor(Math.max(0,points||0)/100)}
+function levelGaugeHTML(points){
+  const lv=levelOf(points),prog=Math.max(0,points||0)%100,toNext=100-prog;
+  return '<div class="levelgauge"><div class="levelgauge-top"><span class="lv">⭐ Lv.'+lv+'</span><span>'+prog+' / 100</span></div>'
+    +'<div class="levelgauge-bar"><div class="levelgauge-fill" style="width:'+prog+'%"></div></div>'
+    +'<div class="levelgauge-next">다음 레벨 Lv.'+(lv+1)+'까지 '+toNext+'점 남았어요!</div></div>';
 }
 function myRank(){return rankInfo(getRankData().points||0)}
 function rankLabel(){const r=myRank();return r.cur.icon+' '+r.cur.name+' 계급 · '+r.points+'점'}
@@ -697,7 +711,8 @@ function refreshHome(){
   const st=getAttendance(),rk=myRank();
   const daysToReward=((7-((st.count||0)%7))%7)||7;
   const friendRank=(()=>{try{const m=location.hash.match(/rank=([^&]+)/);return m?decodeURIComponent(m[1]):''}catch(e){return ''}})();
-  $('rankBox').innerHTML=rankHead(rk.cur)+'<span style="font-size:21px">내 계급 <b>'+rk.cur.name+'</b> · '+rk.points+'점<span id="myRankPos"></span></span>'
+  $('rankBox').innerHTML=rankHead(rk.cur)+'<span style="font-size:21px">내 계급 <b>'+rk.cur.name+'</b> · Lv.'+levelOf(rk.points)+' · '+rk.points+'점<span id="myRankPos"></span></span>'
+    +levelGaugeHTML(rk.points)
     +'<small>'+(rk.next?('다음 계급 '+rankBadge(rk.next,30)+' '+rk.next.name+'까지 '+rk.toNext+'점 남았어요 (맞히면 +10점, 보너스 +20점)'):'최고 계급 금관이에요! 👑')
     +(friendRank?'<br>👀 도전한 친구 계급: <b>'+friendRank.replace(/[<>&"]/g,'')+'</b> — 이겨보세요!':'')+'</small>'
     +((st.count||0)>0?('🔥 연속 출석 <b>'+st.count+'일</b>'):'🌱 오늘 퀴즈를 끝내면 연속 출석이 시작돼요!')
