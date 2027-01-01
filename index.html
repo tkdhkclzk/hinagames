@@ -457,10 +457,14 @@ function seasonLabel(){const d=new Date();const start=d.getMonth()-(d.getMonth()
 const SPARKLE_PRICES=[100,200,300,400,600,900,1500];
 function buySparkle(i){
   const r=getRankData();
-  if((r.points||0)<SPARKLE_PRICES[i]){alert(RANKS[i].name+' 반짝이는 '+SPARKLE_PRICES[i]+'점부터 살 수 있어요!');return;}
   r.sparkles=r.sparkles||[];
-  if(!r.sparkles.includes(i)){r.sparkles.push(i);saveJSON('hinaquiz_rank',r);alert('✨ '+RANKS[i].name+' 반짝이를 샀어요!');}
+  if(r.sparkles.includes(i)){alert('✨ '+RANKS[i].name+' 반짝이는 이미 보유하고 있어요!');return;}
+  if((r.points||0)<SPARKLE_PRICES[i]){alert(RANKS[i].name+' 반짝이는 '+SPARKLE_PRICES[i]+'점이 필요해요! 지금 '+(r.points||0)+'점이에요.');return;}
+  r.points=(r.points||0)-SPARKLE_PRICES[i];
+  r.sparkles.push(i);saveJSON('hinaquiz_rank',r);
+  alert('✨ '+RANKS[i].name+' 반짝이를 샀어요! '+SPARKLE_PRICES[i]+'점 차감돼서 남은 포인트는 '+r.points+'점이에요!');
   refreshHome();
+  if(typeof autoSyncRanking==='function')autoSyncRanking();
 }
 const RANK_API='https://firestore.googleapis.com/v1/projects/hina-ranking/databases/(default)/documents';
 const RANK_KEY='AIzaSyAL348mUbrT1TNrZVcLP4BSYSrA0VOy0rE';
@@ -751,7 +755,7 @@ function refreshHome(){
     +attendanceCalendarHTML(st)
     +(st.last===todayKey()?(lockedNick()?'<br><button type="button" disabled style="background:#64748b;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:900">✅ 오늘 출석 완료! 내일 또 와줘</button>':'<br><button type="button" onclick="claimAttendance()" style="background:#db2777;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer">🏆 닉네임 정하고 랭킹 자동 등록</button>')
       :'<br><button type="button" onclick="claimAttendance()" style="background:#db2777;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer">📅 출석체크하고 +30점 받기</button>')
-    +'<br><small>✨ 반짝이 상점 (포인트는 안 깎여요)</small><br>'
+    +'<br><small>✨ 반짝이 상점 (포인트를 써서 사요 · 사면 그만큼 차감돼요)</small><br>'
     +RANKS.map((r,i)=>{const owned=(getRankData().sparkles||[]).includes(i);return '<button type="button" onclick="buySparkle('+i+')" style="margin:3px;background:'+(owned?'#16a34a':'#7c3aed')+';color:#fff;border:0;border-radius:10px;padding:8px 10px;font-weight:900;font-size:12px;cursor:pointer">'+r.name+(owned?' ✨보유':' '+SPARKLE_PRICES[i]+'점')+'</button>';}).join('');
   updateNickLock();
   loadRanking();
