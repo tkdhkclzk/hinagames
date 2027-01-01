@@ -273,6 +273,7 @@ function markAttendance(allowNick){
   st.nickRequired=false;
   const yesterday=todayKey(new Date(Date.now()-86400000));
   st.count=(st.last===yesterday)?(st.count||0)+1:1;
+  st.dates=Array.isArray(st.dates)?st.dates:[];if(!st.dates.includes(today))st.dates.push(today);st.dates=st.dates.slice(-400);
   st.last=today;st.best=Math.max(st.best||0,st.count);
   const earned=st.count%7===0;
   if(earned)st.hints=(st.hints||0)+1;
@@ -600,6 +601,26 @@ function validateNick(nick){
   if(mine!==norm&&['히나게임즈','hinagames','운영자','관리자','admin'].some(w=>norm.indexOf(w)>=0)){alert('운영자 닉네임이라 사용할 수 없어요. 다른 닉네임을 적어 주세요!');return false}
   return true;
 }
+function attendanceCalendarHTML(st){
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth(),today=todayKey();
+  const first=new Date(y,m,1).getDay(),lastDay=new Date(y,m+1,0).getDate();
+  const dates=new Set(Array.isArray(st.dates)?st.dates:[]);
+  if(st.last)dates.add(st.last);
+  let cells='';
+  ['일','월','화','수','목','금','토'].forEach(d=>{cells+='<div style="font-size:11px;opacity:.7;padding:2px 0">'+d+'</div>';});
+  for(let i=0;i<first;i++)cells+='<div></div>';
+  for(let d=1;d<=lastDay;d++){
+    const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const done=dates.has(k),isToday=k===today;
+    const base='border-radius:10px;padding:7px 0;font-size:14px;font-weight:800;';
+    if(isToday&&!done)cells+='<button type="button" onclick="claimAttendance()" title="오늘 날짜를 눌러 출석하기" style="'+base+'background:#db2777;color:#fff;border:2px solid #f9a8d4;cursor:pointer;width:100%">'+d+'</button>';
+    else if(done)cells+='<div style="'+base+'background:#16a34a;color:#fff'+(isToday?';outline:2px solid #86efac':'')+'">'+d+'✓</div>';
+    else cells+='<div style="'+base+'background:rgba(255,255,255,.08);opacity:.75">'+d+'</div>';
+  }
+  return '<div style="margin:12px auto 4px;max-width:420px"><div style="font-weight:900;margin-bottom:6px">📅 '+y+'년 '+(m+1)+'월 출석 달력</div>'
+    +'<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">'+cells+'</div>'
+    +'<div style="font-size:12px;opacity:.85;margin-top:6px">'+(st.last===today?'오늘 출석 완료! 내일 또 와줘':'오늘 날짜 칸을 눌러 출석해줘! +30점')+'</div></div>';
+}
 function claimAttendance(){
   let nick=lockedNick();
   if(!nick){
@@ -727,6 +748,7 @@ function refreshHome(){
     +(((getRankData().honor||[]).length)?'<br>🏅 지난 시즌 명예: '+getRankData().honor.map(h=>h.season+' '+h.points+'점').join(' · '):'')
     +'</small>'
     +(!lockedNick()?'<br><input id="topNickText" type="text" maxlength="12" placeholder="닉네임을 먼저 입력해줘 (한글·영어·숫자 2~12자)" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:0;margin:8px 0 2px;font-size:15px;text-align:center"/>':'')
+    +attendanceCalendarHTML(st)
     +(st.last===todayKey()?(lockedNick()?'<br><button type="button" disabled style="background:#64748b;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:900">✅ 오늘 출석 완료! 내일 또 와줘</button>':'<br><button type="button" onclick="claimAttendance()" style="background:#db2777;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer">🏆 닉네임 정하고 랭킹 자동 등록</button>')
       :'<br><button type="button" onclick="claimAttendance()" style="background:#db2777;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer">📅 출석체크하고 +30점 받기</button>')
     +'<br><small>✨ 반짝이 상점 (포인트는 안 깎여요)</small><br>'
