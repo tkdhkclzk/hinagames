@@ -88,7 +88,7 @@
 
   <div class="sponsor"><b>스폰서 슬롯</b>이 자리에 광고가 들어갈 예정이에요</div>
 </main>
-<footer>히나게임즈 · 히나퀴즈<br>기록은 이 기기에만 저장돼요. 회원가입 없이 바로 플레이!</footer>
+<footer>히나게임즈 · 히나퀴즈<br>기록은 이 기기에만 저장돼요. 회원가입 없이 바로 플레이!<br>© 2027 히나게임즈. 모든 콘텐츠의 무단 복제·배포를 금지합니다.</footer>
 
 <script src="questions.js"></script>
 <script>
@@ -315,6 +315,25 @@ $('practiceBtn').onclick=()=>start('practice');
 $('topicsBtn').onclick=()=>{refreshHome();show('home');$('topics').scrollIntoView({behavior:'smooth'})};
 $('homeBtn').onclick=()=>{refreshHome();show('home')};
 refreshHome();
+</script>
+<!-- hina-copy-protect -->
+<style>
+  body, body * { -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none; }
+  body input, body textarea, body [contenteditable] { -webkit-user-select:text !important; user-select:text !important; }
+  img, svg { -webkit-user-drag:none; }
+</style>
+<script>
+(function(){
+  function editable(e){ var t=e.target; return t && (t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.isContentEditable); }
+  ["contextmenu","selectstart","dragstart","copy","cut"].forEach(function(type){
+    document.addEventListener(type, function(e){ if(!editable(e)) e.preventDefault(); }, {capture:true});
+  });
+  document.addEventListener("keydown", function(e){
+    if(editable(e)) return;
+    var k=(e.key||"").toLowerCase();
+    if((e.ctrlKey||e.metaKey) && (k==="c"||k==="x")) e.preventDefault();
+  }, {capture:true});
+})();
 </script>
 </body>
 </html>
