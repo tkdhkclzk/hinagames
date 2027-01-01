@@ -530,7 +530,7 @@ function rankingHTML(list){
   ];
   return list.map((x,i)=>{
     const rk=rankInfo(x.points);
-    const line=(i+1)+'위 <span style="display:inline-block;vertical-align:middle;transform:translateY(-3px)">'+rankBadge(rk.cur,32)+'</span> <b style="font-size:'+(i===0?'23px':'20px')+';font-weight:900">'+x.nick.replace(/[<>&"]/g,'')+'</b> · '+x.points.toLocaleString()+'점'+(i===0?' 👑':'');
+    const line=(i+1)+'위 <span style="display:inline-block;vertical-align:middle;transform:translateY(-6px)">'+rankBadge(rk.cur,34)+'</span> <b style="font-size:'+(i===0?'23px':'20px')+';font-weight:900">'+x.nick.replace(/[<>&"]/g,'')+'</b> · '+x.points.toLocaleString()+'점';
     return i<3?'<span style="'+rowStyles[i]+'">'+line+'</span>':line;
   }).join('<br>');
 }
