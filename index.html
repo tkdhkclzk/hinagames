@@ -42,6 +42,16 @@
   .sponsor b{color:#fff;display:block;font-size:15px;margin-bottom:4px}
   footer{margin-top:26px;color:#9d94d6;font-size:12px;text-align:center;line-height:1.7}
   .hidden{display:none}
+  .rankbox{background:rgba(255,209,102,.14);border:1px solid rgba(255,209,102,.5);border-radius:14px;padding:14px;margin-top:14px;text-align:center;line-height:1.65}
+  .rankbox small{display:block;color:#e8e2ff;font-size:13px;margin-top:4px}
+  .fungrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .modebtn{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);color:#fff;border-radius:14px;padding:15px 10px;cursor:pointer;text-align:center;font-size:16px;font-weight:800;line-height:1.45}
+  .modebtn small{display:block;font-size:12px;font-weight:600;color:#cfc8ff;margin-top:4px}
+  .modebtn:disabled{opacity:.5;cursor:not-allowed}
+  .modebtn.daily{grid-column:1/-1;background:linear-gradient(90deg,rgba(255,209,102,.28),rgba(255,107,157,.28));border-color:#ffd166}
+  .hintbtn,.speakbtn{border:2px solid #ffd166;background:rgba(255,209,102,.16);color:#ffe9ad;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:900;cursor:pointer;margin:0 8px 16px 0}
+  .hintbtn:disabled{opacity:.45;cursor:not-allowed}
+  .choice.hinted{opacity:.38;text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -53,10 +63,18 @@
 <main>
   <section class="card" id="home">
     <p class="center" id="homeMsg" style="line-height:1.7">오늘의 퀴즈 10문제가 준비됐어요.<br><b>7개 이상 맞히면 다음 주제가 열려요!</b><br>100점이면 보너스 문제와 배지까지!</p>
-    <p class="center" style="margin-top:12px">연속 기록 <span class="streak" id="streakHome">0일</span></p>
+    <p class="center" style="margin-top:12px">연속 출석 <span class="streak" id="streakHome">0일</span></p>
     <p class="center" style="margin-top:6px" id="badgeHome">🏆 만점 배지 0개 · ⭐ 보너스 배지 0개</p>
+    <div class="rankbox" id="rankBox"></div>
     <button class="btn" id="startDaily">오늘의 퀴즈 시작</button>
     <button class="btn secondary" id="startPractice">지난 문제 연습 모드</button>
+    <h2 class="center" style="margin-top:24px;font-size:19px">재미 모드</h2>
+    <div class="fungrid">
+      <button class="modebtn daily" id="battleBtn">⚡ 오늘의 1분 상식 배틀<small id="battleNote">오늘의 문제 10개 · 문제당 6초 · 친구와 같은 문제</small></button>
+      <button class="modebtn" id="listenBtn">🎧 듣고 고르기<small>문제를 듣고 답 맞히기</small></button>
+      <button class="modebtn" id="clueBtn">🧩 설명 보고 맞히기<small>힌트 설명으로 답 찾기</small></button>
+      <button class="modebtn" id="wrongBtn" style="grid-column:1/-1">⚔️ 틀린 문제 복습전</button>
+    </div>
     <h2 class="center" style="margin-top:24px;font-size:19px">주제 퀴즈</h2>
     <p class="center" style="color:#cfc8ff;font-size:13px;margin-top:6px;line-height:1.6">오늘 퀴즈에서 7개 이상 맞히면<br>다음 주제가 하나씩 열려요.</p>
     <div class="topics" id="topics"></div>
@@ -67,6 +85,7 @@
     <div class="timerbar"><div class="timerfill" id="timerFill"></div></div>
     <span class="cat" id="cat"></span>
     <div class="q" id="question"></div>
+    <button class="speakbtn hidden" id="speakBtn">🔊 다시 듣기</button><button class="hintbtn" id="hintBtn">🎟️ 힌트권 쓰기</button>
     <div class="choices" id="choices"></div>
     <div class="explain" id="explain"></div>
     <button class="btn hidden" id="nextBtn">다음 문제</button>
@@ -77,7 +96,8 @@
     <div class="big" id="score"></div>
     <div class="grid" id="emojiGrid"></div>
     <div class="notice" id="resultNotice"></div>
-    <p class="center" style="margin-top:12px">연속 기록 <span class="streak" id="streakResult">0일</span></p>
+    <p class="center" style="margin-top:12px">연속 출석 <span class="streak" id="streakResult">0일</span></p>
+    <p class="center" style="margin-top:6px;line-height:1.65" id="rankResult"></p>
     <p class="center" style="margin-top:6px" id="badgeResult"></p>
     <button class="btn hidden" id="bonusBtn">⭐ 보너스 문제 풀기</button>
     <button class="btn" id="shareBtn">결과 공유하기</button>
@@ -93,7 +113,7 @@
 <script src="questions.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-let mode='daily', topicName='', quiz=[], idx=0, results=[], timer=null, remain=15, answered=false;
+let mode='daily', topicName='', quiz=[], idx=0, results=[], timer=null, remain=15, timeLimit=15, answered=false, hintUsed=false, lastPromotion=null, lastAttendance=null;
 let lastResult={title:'',score:0,total:10,grid:''};
 
 // === 순수 로직 시작 (검증용) ===
@@ -141,6 +161,84 @@ function getProgress(){
   catch(e){return emptyProgress()}
 }
 function saveProgress(p){localStorage.setItem('hinaquiz_progress',JSON.stringify(p))}
+function loadJSON(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch(e){return fallback}}
+function saveJSON(key,value){localStorage.setItem(key,JSON.stringify(value))}
+function seededShuffle(arr,seedStr){
+  let h=2166136261;for(const c of seedStr){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
+  const rnd=()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296};
+  const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
+}
+// 연속 출석: 퀴즈를 끝낸 날을 출석으로 센다. 7일 개근할 때마다 힌트권 1장을 준다.
+function getAttendance(){
+  let st=loadJSON('hinaquiz_attendance',null);
+  if(!st){
+    const count=parseInt(localStorage.getItem('hinaquiz_streak')||'0',10)||0;
+    st={last:localStorage.getItem('hinaquiz_last')||'',count,best:count,hints:Math.floor(count/7)};
+    saveJSON('hinaquiz_attendance',st);
+  }
+  if(st.hints===undefined)st.hints=Math.floor((st.count||0)/7);
+  return st;
+}
+function markAttendance(){
+  const st=getAttendance(),today=todayKey();
+  if(st.last===today){st.justEarned=false;return st}
+  const yesterday=todayKey(new Date(Date.now()-86400000));
+  st.count=(st.last===yesterday)?(st.count||0)+1:1;
+  st.last=today;st.best=Math.max(st.best||0,st.count);
+  const earned=st.count%7===0;
+  if(earned)st.hints=(st.hints||0)+1;
+  saveJSON('hinaquiz_attendance',st);
+  localStorage.setItem('hinaquiz_streak',String(st.count));
+  localStorage.setItem('hinaquiz_last',today);
+  st.justEarned=earned;
+  return st;
+}
+// 계급 배지: 아이언부터 챌린저까지. 맞히면 점수가 쌓이고, 기록은 이 기기에 남아 다시 와도 계급이 보인다.
+const RANKS=[
+ {name:'아이언',icon:'🔩',need:0},{name:'브론즈',icon:'🥉',need:100},{name:'실버',icon:'🥈',need:250},
+ {name:'골드',icon:'🥇',need:500},{name:'플래티넘',icon:'💠',need:800},{name:'에메랄드',icon:'💚',need:1200},
+ {name:'다이아몬드',icon:'💎',need:1700},{name:'마스터',icon:'👑',need:2300},
+ {name:'그랜드마스터',icon:'🔥',need:3000},{name:'챌린저',icon:'🏆',need:4000}
+];
+function getRankData(){
+  let r=loadJSON('hinaquiz_rank',null);
+  if(!r){const seen=getSeen().size;r={points:seen*5,correct:0,answered:seen};saveJSON('hinaquiz_rank',r)}
+  return r;
+}
+function rankInfo(points){
+  let cur=RANKS[0],next=null;
+  for(let i=0;i<RANKS.length;i++){if(points>=RANKS[i].need)cur=RANKS[i];else{next=RANKS[i];break}}
+  return {cur,next,toNext:next?next.need-points:0,points};
+}
+function myRank(){return rankInfo(getRankData().points||0)}
+function rankLabel(){const r=myRank();return r.cur.icon+' '+r.cur.name+' 계급 · '+r.points+'점'}
+function addRankPoints(correct,isBonus){
+  const before=myRank().cur.name,r=getRankData();
+  r.points=(r.points||0)+(correct?(isBonus?20:10):2);
+  r.answered=(r.answered||0)+1;if(correct)r.correct=(r.correct||0)+1;
+  saveJSON('hinaquiz_rank',r);
+  const after=myRank().cur.name;
+  if(after!==before)lastPromotion=after;
+}
+function getWrong(){return loadJSON('hinaquiz_wrong',[])}
+function markWrong(questionText,isWrong){
+  let wrong=getWrong().filter(x=>x!==questionText);
+  if(isWrong)wrong.push(questionText);
+  saveJSON('hinaquiz_wrong',wrong.slice(-100));
+}
+function updateHintBtn(){
+  const hints=getAttendance().hints||0,btn=$('hintBtn');
+  btn.disabled=!(hints>0&&!answered&&!hintUsed);
+  btn.textContent=hintUsed?'🎟️ 힌트 사용 완료 · 오답 1개 지웠어요'
+    :hints>0?'🎟️ 힌트권 쓰기 ('+hints+'장) · 오답 1개 지우기'
+    :'🎟️ 힌트권 없음 · 7일 개근하면 1장';
+}
+function speakQuestion(){
+  const q=quiz[idx];if(!q||!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(q[1]);u.lang='ko-KR';u.rate=0.95;
+  speechSynthesis.speak(u);
+}
 
 // 오늘 퀴즈: 날짜 고정이 아니라 매번 랜덤. 카테고리별 1문제씩 + 흥미로운 문제 위주로 3문제 추가.
 function dailyQuiz(){
@@ -153,7 +251,7 @@ function dailyQuiz(){
 function topicQuiz(cat){return weightedPick(QUESTIONS.filter(q=>q[0]===cat),10,Math.random,getSeen())}
 function practiceQuiz(){return weightedPick(QUESTIONS,10,Math.random,getSeen())}
 function bonusQuiz(){return weightedPick(QUESTIONS,1,Math.random,getSeen())}
-function getStreak(){return parseInt(localStorage.getItem('hinaquiz_streak')||'0',10)}
+function getStreak(){return getAttendance().count||0}
 function show(id){['home','quiz','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function badgeText(p){return '🏆 만점 배지 '+p.badges.perfect+'개 · ⭐ 보너스 배지 '+p.badges.bonus+'개'}
 
@@ -186,16 +284,38 @@ function refreshHome(){
     $('startDaily').textContent='오늘 결과 다시 보기';
   }
   $('badgeHome').textContent=badgeText(getProgress());
+  const st=getAttendance(),rk=myRank();
+  const daysToReward=((7-((st.count||0)%7))%7)||7;
+  const friendRank=(()=>{try{const m=location.hash.match(/rank=([^&]+)/);return m?decodeURIComponent(m[1]):''}catch(e){return ''}})();
+  $('rankBox').innerHTML='<span style="font-size:19px">'+rk.cur.icon+' 내 계급 <b>'+rk.cur.name+'</b> · '+rk.points+'점</span>'
+    +'<small>'+(rk.next?('다음 계급 '+rk.next.icon+' '+rk.next.name+'까지 '+rk.toNext+'점 남았어요 (맞히면 +10점, 보너스 +20점)'):'최고 계급 챌린저예요! 🏆')
+    +(friendRank?'<br>👀 도전한 친구 계급: <b>'+friendRank.replace(/[<>&"]/g,'')+'</b> — 이겨보세요!':'')+'</small>'
+    +((st.count||0)>0?('🔥 연속 출석 <b>'+st.count+'일</b>'):'🌱 오늘 퀴즈를 끝내면 연속 출석이 시작돼요!')
+    +'<small>'+(st.last===todayKey()?'오늘 출석 완료! 내일도 이어가 보세요.':'아이언 🔩 → 브론즈 🥉 → 실버 🥈 → 골드 🥇 → 플래티넘 💠 → 에메랄드 💚 → 다이아몬드 💎 → 마스터 👑 → 그랜드마스터 🔥 → 챌린저 🏆')
+    +((st.best||0)>1?' (최고 기록 '+st.best+'일)':'')
+    +'<br>🎟️ 힌트권 <b>'+(st.hints||0)+'장</b> · 7일 개근마다 1장 (다음 보상까지 '+daysToReward+'일)</small>';
+  const battleBest=loadJSON('hinaquiz_battle_best_'+todayKey(),null);
+  $('battleNote').textContent='오늘의 문제 10개 · 문제당 6초 · 친구와 같은 문제'+(battleBest===null?'':' · 오늘 최고 '+battleBest+' / 10');
+  const wrongCount=getWrong().length;
+  $('wrongBtn').disabled=wrongCount===0;
+  $('wrongBtn').innerHTML=wrongCount?('⚔️ 틀린 문제 복습전<small>틀린 문제 '+wrongCount+'개만 다시 나와요</small>'):'⚔️ 틀린 문제 복습전<small>아직 틀린 문제가 없어요</small>';
   renderTopics();
 }
 function start(m,cat){
-  mode=m;topicName=cat||'';
+  mode=m;topicName=cat||'';lastPromotion=null;lastAttendance=null;
+  timeLimit=(m==='battle')?6:(m==='listen'||m==='clue')?20:15;
   if(m==='daily'){
     const done=localStorage.getItem('hinaquiz_done_'+todayKey());
     if(done){const r=JSON.parse(done);showResult(r.results,true,'');return}
     quiz=dailyQuiz();
   }else if(m==='topic')quiz=topicQuiz(cat);
   else if(m==='bonus')quiz=bonusQuiz();
+  else if(m==='battle')quiz=seededShuffle(QUESTIONS,todayKey()+'_hinaquiz_battle').slice(0,10);
+  else if(m==='wrong'){
+    const wrongSet=new Set(getWrong());
+    quiz=shuffled(QUESTIONS.filter(q=>wrongSet.has(q[1])),Math.random).slice(0,10);
+    if(!quiz.length){refreshHome();show('home');return}
+  }
   else quiz=practiceQuiz();
   idx=0;results=[];show('quiz');render();
 }
@@ -203,14 +323,21 @@ function modeLabel(){
   if(mode==='practice')return' · 연습 모드';
   if(mode==='topic')return' · '+topicName+' 퀴즈';
   if(mode==='bonus')return' · 보너스 문제';
+  if(mode==='battle')return' · 오늘의 1분 상식 배틀';
+  if(mode==='listen')return' · 듣고 고르기';
+  if(mode==='clue')return' · 설명 보고 맞히기';
+  if(mode==='wrong')return' · 틀린 문제 복습전';
   return' · 오늘의 퀴즈';
 }
 function render(){
-  answered=false;remain=15;
+  answered=false;hintUsed=false;remain=timeLimit;
   const q=quiz[idx];
   $('progress').textContent=(idx+1)+' / '+quiz.length+modeLabel();
   $('cat').textContent=q[0];
-  $('question').textContent=q[1];
+  $('question').textContent=mode==='listen'?'🎧 문제를 듣고 답을 골라보세요.'
+    :mode==='clue'?'🧩 힌트: '+q[6].split(q[2]).join('○○○')
+    :q[1];
+  $('speakBtn').classList.toggle('hidden',mode!=='listen');
   $('explain').style.display='none';
   $('nextBtn').classList.add('hidden');
   const choices=shuffled([q[2],q[3],q[4],q[5]],Math.random);
@@ -219,18 +346,23 @@ function render(){
     const b=document.createElement('button');b.className='choice';b.textContent=text;
     b.onclick=()=>answer(text,b);$('choices').appendChild(b);
   });
+  updateHintBtn();
+  if(mode==='listen')speakQuestion();
   updateTimer();
   clearInterval(timer);
   timer=setInterval(()=>{remain-=0.1;updateTimer();if(remain<=0){clearInterval(timer);answer(null,null)}},100);
 }
 function updateTimer(){
   $('timerText').textContent=Math.max(0,remain).toFixed(0)+'초';
-  $('timerFill').style.width=Math.max(0,remain/15*100)+'%';
+  $('timerFill').style.width=Math.max(0,remain/timeLimit*100)+'%';
 }
 function answer(text,btn){
-  if(answered)return;answered=true;clearInterval(timer);
+  if(answered)return;answered=true;clearInterval(timer);if('speechSynthesis' in window)speechSynthesis.cancel();
   const q=quiz[idx], correct=text===q[2];
   results.push(correct);
+  addRankPoints(correct,mode==='bonus');
+  markWrong(q[1],!correct);
+  updateHintBtn();
   [...$('choices').children].forEach(b=>{
     b.disabled=true;
     if(b.textContent===q[2])b.classList.add('correct');
@@ -246,14 +378,9 @@ function finish(){
   const score=results.filter(Boolean).length;
   let notice='';
   saveSeen(quiz);
+  lastAttendance=markAttendance();
   if(mode==='daily'){
     const today=todayKey();
-    const yesterday=todayKey(new Date(Date.now()-86400000));
-    const last=localStorage.getItem('hinaquiz_last');
-    let streak=getStreak();
-    if(last===yesterday)streak+=1;else if(last!==today)streak=1;
-    localStorage.setItem('hinaquiz_streak',String(streak));
-    localStorage.setItem('hinaquiz_last',today);
     localStorage.setItem('hinaquiz_done_'+today,JSON.stringify({score,results}));
     const applied=applyDailyResult(getProgress(),score,today);
     saveProgress(applied.state);
@@ -276,11 +403,26 @@ function finish(){
     }else if(score===1)notice='⭐ 보너스 문제 정답! 오늘 배지는 이미 받았어요.';
     else notice='아쉬워요! 보너스 배지는 다음 100점 때 다시 도전해요.';
   }
+  else if(mode==='battle'){
+    const key='hinaquiz_battle_best_'+todayKey(),best=loadJSON(key,null);
+    if(best===null||score>best)saveJSON(key,score);
+    notice='⚡ <b>오늘의 1분 상식 배틀 완료!</b> 친구와 같은 문제였어요. 점수를 공유해 도전해 보세요.';
+  }else if(mode==='wrong'){
+    notice=getWrong().length?'⚔️ 맞힌 문제는 복습 목록에서 빠졌어요. 남은 틀린 문제 '+getWrong().length+'개!':'⚔️ <b>복습전 완료!</b> 틀린 문제가 모두 사라졌어요.';
+  }else if(mode==='listen'||mode==='clue'){
+    notice='🎉 재미 모드 완료! 계급 점수와 연속 출석이 쌓였어요.';
+  }
+  if(lastPromotion)notice=(notice?notice+'<br>':'')+'🎉 <b>계급 승급!</b> '+rankLabel()+'가 됐어요!';
+  if(lastAttendance&&lastAttendance.justEarned)notice=(notice?notice+'<br>':'')+'🎉 <b>7일 개근 보상!</b> 힌트권 1장 받았어요! (보유 '+(lastAttendance.hints||0)+'장)';
   showResult(results,false,notice);
 }
 function showResult(res,replay,notice){
   const score=res.filter(Boolean).length;
   const title=mode==='practice'?'연습 모드 결과'
+    :mode==='battle'?todayKey()+' 오늘의 1분 상식 배틀'
+    :mode==='listen'?'듣고 고르기 결과'
+    :mode==='clue'?'설명 보고 맞히기 결과'
+    :mode==='wrong'?'틀린 문제 복습전 결과'
     :mode==='topic'?topicName+' 주제 퀴즈 결과'
     :mode==='bonus'?'보너스 문제 결과'
     :todayKey()+' 오늘의 히나퀴즈';
@@ -292,6 +434,8 @@ function showResult(res,replay,notice){
   $('streakResult').textContent=getStreak()+'일';
   const p=getProgress();
   $('badgeResult').textContent=badgeText(p);
+  const att=getAttendance();
+  $('rankResult').textContent=rankLabel()+' · 🎟️ 힌트권 '+(att.hints||0)+'장';
   // 100점이면 보너스 문제 버튼 (오늘 아직 안 풀었을 때만)
   const doneToday=localStorage.getItem('hinaquiz_done_'+todayKey());
   const dailyScore=doneToday?JSON.parse(doneToday).score:-1;
@@ -302,13 +446,31 @@ function showResult(res,replay,notice){
 $('bonusBtn').onclick=()=>start('bonus');
 $('shareBtn').onclick=async()=>{
   const p=getProgress();
+  const shareUrl=location.href.split('#')[0]+'#rank='+encodeURIComponent(rankLabel());
   const text='🧠 히나퀴즈 '+lastResult.title+'\n'+lastResult.score+' / '+lastResult.total+'\n'+lastResult.grid+
-    '\n연속 기록 '+getStreak()+'일 · 열린 주제 '+p.unlocked+'/'+TOPICS.length+
-    '\n🏆 만점 배지 '+p.badges.perfect+'개 ⭐ 보너스 배지 '+p.badges.bonus+'개'+
+    '\n'+rankLabel()+' · 🔥 연속 출석 '+getStreak()+'일 · 🎟️ 힌트권 '+(getAttendance().hints||0)+'장'+
+    '\n열린 주제 '+p.unlocked+'/'+TOPICS.length+' · 🏆 만점 배지 '+p.badges.perfect+'개 ⭐ 보너스 배지 '+p.badges.bonus+'개'+
+    '\n너도 도전해봐! '+shareUrl+
     '\n#히나퀴즈 #히나게임즈';
-  if(navigator.share){try{await navigator.share({title:'히나퀴즈',text})}catch(e){}}
+  if(navigator.share){try{await navigator.share({title:'히나퀴즈',text,url:shareUrl})}catch(e){}}
   else{await navigator.clipboard.writeText(text);$('shareBtn').textContent='복사 완료! 붙여넣어 공유하세요';setTimeout(()=>$('shareBtn').textContent='결과 공유하기',2000)}
 };
+$('hintBtn').onclick=()=>{
+  if(answered||hintUsed)return;
+  const st=getAttendance();if(!(st.hints>0))return;
+  const q=quiz[idx];
+  const wrongBtns=[...$('choices').children].filter(b=>b.textContent!==q[2]&&!b.classList.contains('hinted'));
+  if(!wrongBtns.length)return;
+  const target=wrongBtns[Math.floor(Math.random()*wrongBtns.length)];
+  target.classList.add('hinted');target.disabled=true;
+  st.hints-=1;saveJSON('hinaquiz_attendance',st);
+  hintUsed=true;updateHintBtn();
+};
+$('speakBtn').onclick=speakQuestion;
+$('battleBtn').onclick=()=>start('battle');
+$('listenBtn').onclick=()=>start('listen');
+$('clueBtn').onclick=()=>start('clue');
+$('wrongBtn').onclick=()=>start('wrong');
 $('startDaily').onclick=()=>start('daily');
 $('startPractice').onclick=()=>start('practice');
 $('practiceBtn').onclick=()=>start('practice');
