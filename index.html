@@ -3,6 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2b1b4d">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="히나게임즈">
 <title>히나퀴즈 | 히나게임즈</title>
 <meta name="description" content="히나게임즈의 매일 상식 퀴즈. 하루 10문제, 7개 이상 맞히면 다음 주제 오픈, 100점이면 보너스 문제와 배지까지.">
 <style>
@@ -1114,6 +1121,56 @@ checkSaveCodeLink();
 </script>
 <script>
 window.alert=function(t){var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px';d.innerHTML='<div style="background:#fff;color:#24163f;border-radius:18px;padding:22px 20px;max-width:340px;width:100%;text-align:center;font-weight:800;line-height:1.5;box-shadow:0 12px 40px rgba(0,0,0,.35)">'+t+'<br/><button type="button" style="margin-top:16px;background:linear-gradient(180deg,#f7c948,#d97706);color:#3b1d00;border:0;border-radius:12px;padding:12px 34px;font-weight:900;font-size:15px;cursor:pointer">확인</button></div>';d.querySelector('button').onclick=function(){d.remove();};d.onclick=function(e){if(e.target===d)d.remove();};document.body.appendChild(d);};
+</script>
+
+<!-- 홈 화면 설치 안내 (PWA) -->
+<div id="pwaInstallBanner" style="display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;max-width:520px;margin:0 auto;background:#ffffff;color:#1a1a1a;border:3px solid #2b1b4d;border-radius:20px;padding:14px 16px;box-shadow:0 10px 32px rgba(0,0,0,.28);font-family:inherit;text-align:left">
+  <button type="button" id="pwaInstallClose" aria-label="닫기" style="position:absolute;top:6px;right:10px;background:none;border:0;font-size:22px;line-height:1;cursor:pointer;color:#666;padding:6px">✕</button>
+  <div style="font-size:16px;font-weight:900;line-height:1.4;padding-right:28px">📱 앱처럼 설치하기</div>
+  <div id="pwaInstallSub" style="font-size:13.5px;line-height:1.55;margin-top:4px;color:#444">홈 화면에 깔면 아이콘 눌러 바로 열려요. 계급·포인트 그대로예요!</div>
+  <button type="button" id="pwaInstallBtn" style="display:none;margin-top:12px;width:100%;background:#2b1b4d;color:#fff;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:900;cursor:pointer">📱 앱처럼 설치하기</button>
+</div>
+<script>
+(function(){
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+  var KEY='hinaGames_installHide';
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if(standalone) return;
+  try{
+    var hideUntil = parseInt(localStorage.getItem(KEY)||'0',10);
+    if(hideUntil && Date.now() < hideUntil) return;
+  }catch(e){}
+  var banner=document.getElementById('pwaInstallBanner');
+  var btn=document.getElementById('pwaInstallBtn');
+  var sub=document.getElementById('pwaInstallSub');
+  var deferred=null;
+  function show(){ banner.style.display='block'; }
+  document.getElementById('pwaInstallClose').addEventListener('click',function(){
+    banner.style.display='none';
+    try{ localStorage.setItem(KEY, String(Date.now()+7*24*60*60*1000)); }catch(e){}
+  });
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault(); deferred=e; btn.style.display='block'; show();
+  });
+  btn.addEventListener('click',function(){
+    if(!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function(c){
+      deferred=null; banner.style.display='none';
+      if(c.outcome!=='accepted'){
+        try{ localStorage.setItem(KEY, String(Date.now()+7*24*60*60*1000)); }catch(e){}
+      }
+    });
+  });
+  window.addEventListener('appinstalled',function(){ banner.style.display='none'; });
+  var ua=navigator.userAgent||'';
+  var isIOS=/iPhone|iPad|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  var isSafari=/Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+  if(isIOS && isSafari){
+    sub.innerHTML='아래 <b>공유 버튼(⬆️)</b>을 누르고 <b>“홈 화면에 추가”</b>를 선택하면 앱처럼 깔려요!';
+    show();
+  }
+})();
 </script>
 </body>
 </html>
