@@ -140,6 +140,16 @@
       </div>
       <div id="saveCodeStatus" aria-live="polite"></div>
     </div>
+    <div class="savecode" id="rankingBox">
+      <b>🏆 시즌 랭킹 TOP 10</b>
+      <p>랭킹은 매일 밤 12시에 갱신돼요!</p>
+      <div id="rankList" style="line-height:1.9;font-weight:800">랭킹을 불러오는 중이에요…</div>
+      <div class="savecode-btns" style="margin-top:8px">
+        <input id="nickText" type="text" maxlength="12" placeholder="닉네임 (예: 상식왕)" style="flex:1;padding:12px;border-radius:12px;border:0;font-size:15px"/>
+        <button type="button" id="rankJoinBtn">🏆 랭킹에 올리기</button>
+        <button type="button" id="shareBtn" class="secondary">💌 친구에게 공유 +20점</button>
+      </div>
+    </div>
   </section>
 
   <section class="card hidden" id="quiz">
@@ -249,6 +259,7 @@ function markAttendance(){
   st.last=today;st.best=Math.max(st.best||0,st.count);
   const earned=st.count%7===0;
   if(earned)st.hints=(st.hints||0)+1;
+  const rr=getRankData();rr.points=(rr.points||0)+30+(earned?100:0);saveJSON('hinaquiz_rank',rr);
   saveJSON('hinaquiz_attendance',st);
   localStorage.setItem('hinaquiz_streak',String(st.count));
   localStorage.setItem('hinaquiz_last',today);
@@ -423,9 +434,46 @@ function toggleRankLadder(btn){
 function rankLadder(curName){
   return '<span class="rankladderwrap" id="rankLadderWrap"><span class="rankladder">'+RANKS.map(r=>'<figure class="'+(r.name===curName?'cur':'')+'">'+rankBadge(r,46)+'<figcaption>'+r.name+'<small>'+r.need+'점</small></figcaption></figure>').join('')+'</span></span>';
 }
+function seasonKey(){const d=new Date();const start=d.getMonth()-(d.getMonth()%2);return d.getFullYear()+'-'+(start+1);}
+function seasonLabel(){const d=new Date();const start=d.getMonth()-(d.getMonth()%2);return d.getFullYear()+'년 '+(start+1)+'~'+(start+2)+'월 시즌';}
+const SPARKLE_PRICES=[100,200,300,400,600,900,1500];
+function buySparkle(i){
+  const r=getRankData();
+  if((r.points||0)<SPARKLE_PRICES[i]){alert(RANKS[i].name+' 반짝이는 '+SPARKLE_PRICES[i]+'점부터 살 수 있어요!');return;}
+  r.sparkles=r.sparkles||[];
+  if(!r.sparkles.includes(i)){r.sparkles.push(i);saveJSON('hinaquiz_rank',r);alert('✨ '+RANKS[i].name+' 반짝이를 샀어요!');}
+  refreshHome();
+}
+const RANK_API='https://firestore.googleapis.com/v1/projects/hina-ranking/databases/(default)/documents';
+const RANK_KEY='AIzaSyAL348mUbrT1TNrZVcLP4BSYSrA0VOy0rE';
+async function submitRanking(nick,points){
+  const d=new Date();const day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const body={fields:{nick:{stringValue:nick},points:{integerValue:String(points)},app:{stringValue:'games'},season:{stringValue:seasonKey()},day:{stringValue:day}}};
+  const r=await fetch(RANK_API+'/rankings/'+encodeURIComponent('games_'+seasonKey()+'_'+nick)+'?key='+RANK_KEY,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error('submit');
+}
+async function loadRanking(){
+  try{
+    const r=await fetch(RANK_API+'/rankings?pageSize=100&key='+RANK_KEY);
+    const data=await r.json();const d=new Date();const today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const list=(data.documents||[]).map(x=>{const f=x.fields||{};return{nick:(f.nick||{}).stringValue||'',points:Number((f.points||{}).integerValue||0),app:(f.app||{}).stringValue||'',season:(f.season||{}).stringValue||'',day:(f.day||{}).stringValue||''}})
+      .filter(x=>x.app==='games'&&x.season===seasonKey()&&x.day<today).sort((a,b)=>b.points-a.points).slice(0,10);
+    const medals=['🥇','🥈','🥉'];
+    $('rankList').innerHTML=list.length?list.map((x,i)=>(medals[i]||(i+1)+'위')+' <b>'+x.nick.replace(/[<>&"]/g,'')+'</b> · '+x.points.toLocaleString()+'점').join('<br>'):'아직 순위가 없어요. 오늘 올리면 내일 밤 12시 갱신 때 보여요!';
+  }catch(e){$('rankList').textContent='랭킹을 불러오지 못했어요. 잠시 뒤 다시 봐주세요.';}
+}
+function claimAttendance(){
+  const st=markAttendance();
+  if(st.justEarned!==undefined&&st.last===todayKey())refreshHome();
+}
 function getRankData(){
   let r=loadJSON('hinaquiz_rank',null);
   if(!r){const seen=getSeen().size;r={points:seen*5,correct:0,answered:seen};saveJSON('hinaquiz_rank',r)}
+  if(r.season&&r.season!==seasonKey()){
+    r.honor=r.honor||[];r.honor.unshift({season:r.season,points:r.points||0});r.honor=r.honor.slice(0,6);
+    r.points=0;r.dayEarned=0;r.season=seasonKey();saveJSON('hinaquiz_rank',r);
+  }
+  if(!r.season){r.season=seasonKey();saveJSON('hinaquiz_rank',r);}
   return r;
 }
 function rankInfo(points){
@@ -437,7 +485,11 @@ function myRank(){return rankInfo(getRankData().points||0)}
 function rankLabel(){const r=myRank();return r.cur.icon+' '+r.cur.name+' 계급 · '+r.points+'점'}
 function addRankPoints(correct,isBonus){
   const before=myRank().cur.name,r=getRankData();
-  r.points=(r.points||0)+(correct?(isBonus?20:10):2);
+  const today=todayKey();
+  if(r.earnDay!==today){r.earnDay=today;r.dayEarned=0;}
+  const gain=Math.min(correct?(isBonus?20:10):2,Math.max(0,200-(r.dayEarned||0)));
+  r.dayEarned=(r.dayEarned||0)+gain;
+  r.points=(r.points||0)+gain;
   r.answered=(r.answered||0)+1;if(correct)r.correct=(r.correct||0)+1;
   saveJSON('hinaquiz_rank',r);
   const after=myRank().cur.name;
@@ -517,7 +569,38 @@ function refreshHome(){
     +'<small>'+rankLadder(rk.cur.name)+(st.last===todayKey()?'오늘 출석 완료! 내일도 이어가 보세요.':'')
     +((st.best||0)>1?' (최고 기록 '+st.best+'일)':'')
     +'<br>🎟️ 힌트권 <b>'+(st.hints||0)+'장</b> · 7일 개근마다 1장 (다음 보상까지 '+daysToReward+'일)'
-    +'</small>';
+    +'<br>📅 '+seasonLabel()+' · 시즌은 2개월마다 새로 시작해요. 랭킹은 매일 밤 12시에 갱신돼요!'
+    +'<br>퀴즈 포인트는 하루 최대 200점 · 출석 +30점 · 7일 개근 +100점'
+    +((rk.points>=6000)?'<br>👑 황금 왕관 칭호 · 왕관 장식 '+Math.floor((rk.points-6000)/1000)+'개':'')
+    +(((getRankData().honor||[]).length)?'<br>🏅 지난 시즌 명예: '+getRankData().honor.map(h=>h.season+' '+h.points+'점').join(' · '):'')
+    +'</small>'
+    +(st.last===todayKey()?'<br><button type="button" disabled style="background:#64748b;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:900">✅ 오늘 출석 완료! 내일 또 와줘</button>'
+      :'<br><button type="button" onclick="claimAttendance()" style="background:#db2777;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer">📅 출석체크하고 +30점 받기</button>')
+    +'<br><small>✨ 반짝이 상점 (포인트는 안 깎여요)</small><br>'
+    +RANKS.map((r,i)=>{const owned=(getRankData().sparkles||[]).includes(i);return '<button type="button" onclick="buySparkle('+i+')" style="margin:3px;background:'+(owned?'#16a34a':'#7c3aed')+';color:#fff;border:0;border-radius:10px;padding:8px 10px;font-weight:900;font-size:12px;cursor:pointer">'+r.name+(owned?' ✨보유':' '+SPARKLE_PRICES[i]+'점')+'</button>';}).join('');
+  const joinBtn=$('rankJoinBtn');
+  if(joinBtn&&!joinBtn.dataset.bound){joinBtn.dataset.bound='1';
+    const savedNick=localStorage.getItem('hinaquiz_nick')||'';if(savedNick)$('nickText').value=savedNick;
+    joinBtn.onclick=async()=>{
+      const nick=($('nickText').value||'').trim().slice(0,12);
+      if(!nick){alert('닉네임을 적어주세요!');return;}
+      localStorage.setItem('hinaquiz_nick',nick);
+      try{await submitRanking(nick,getRankData().points||0);alert('🏆 랭킹에 올렸어요! 순위는 오늘 밤 12시에 갱신돼요.');loadRanking();}
+      catch(e){alert('랭킹 올리기에 실패했어요. 잠시 뒤 다시 눌러주세요.');}
+    };
+    const shareBtn=$('shareBtn');
+    if(shareBtn)shareBtn.onclick=async()=>{
+      const url=location.href.split('#')[0];
+      try{
+        if(navigator.share)await navigator.share({title:'히나게임즈 상식퀴즈',text:'상식퀴즈 풀고 왕관 계급 올려봐! 👑',url});
+        else{await navigator.clipboard.writeText(url);alert('링크를 복사했어요! 친구에게 붙여넣어 보내주세요 💌');}
+      }catch(e){return;}
+      const r=getRankData();const today=new Date().toDateString();
+      if(r.shareDay!==today){r.shareDay=today;r.points=(r.points||0)+20;saveJSON('hinaquiz_rank',r);refreshHome();alert('💌 공유 포인트 +20점 받았어요!');}
+      else alert('오늘 공유 포인트는 이미 받았어요. 내일 또 와주세요!');
+    };
+    loadRanking();
+  }
   const battleBest=loadJSON('hinaquiz_battle_best_'+todayKey(),null);
   $('battleNote').textContent='오늘의 문제 10개 · 문제당 6초 · 친구와 같은 문제'+(battleBest===null?'':' · 오늘 최고 '+battleBest+' / 10');
   const wrongCount=getWrong().length;
