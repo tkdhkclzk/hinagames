@@ -483,8 +483,10 @@ function requireNickForPoints(){
   return false;
 }
 function updateNickLock(){
-  const note=$('nickNote');if(!note)return;
   const locked=lockedNick();
+  const inp=$('topNickText');
+  if(inp)inp.style.display=locked?'none':'';
+  const note=$('nickNote');if(!note)return;
   note.textContent=normNick(locked)==='히나게임즈'
     ?'운영자 닉네임은 시즌이 바뀌어도 고정돼요! 포인트를 받을 때마다 랭킹에 자동 반영돼요.'
     :locked?'닉네임 "'+locked+'"으로 자동 반영 중이에요. 포인트를 받을 때마다 랭킹이 자동으로 갱신돼요!'
@@ -582,12 +584,13 @@ async function runAutoSync(){
 }
 async function joinRanking(nick,auto){
   const norm=normNick(nick),mine=normNick(lockedNick());
+  const hadNickInput=!!$('topNickText');
   await submitRanking('games',seasonKey(),nick,getRankData().points||0,mine);
   const rd=getRankData();rd.rankNick=nick;rd.rankNickSeason=seasonKey();saveJSON('hinaquiz_rank',rd);
   try{localStorage.setItem('hinaquiz_nick',nick);localStorage.setItem('hinaquiz_nick_season',seasonKey())}catch(e){}
-  updateNickLock();
+  if(hadNickInput)refreshHome();
+  else{updateNickLock();loadRanking();}
   if(!auto)alert(norm==='히나게임즈'?'👑 운영자는 순위와 별도로 상단에 고정 표시돼요!':'🏆 랭킹에 올렸어요! 지금까지 모은 점수가 내일 순위에 반영돼요.');
-  loadRanking();
 }
 function validateNick(nick){
   if(!nick){alert('닉네임을 먼저 설정해줘! 닉네임을 정해야 포인트를 받을 수 있어!');return false}
