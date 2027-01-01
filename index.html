@@ -53,18 +53,29 @@
   .hintbtn:disabled{opacity:.45;cursor:not-allowed}
   .choice.hinted{opacity:.38;text-decoration:line-through}
 
-  /* 자체 디자인 계급 배지: 계급이 높을수록 날개·왕관·빛이 늘어난다 */
+  /* 히나 자체 계급 배지: 각진 문장 방패·날개 칼날·보석·왕관·빛살이 단계마다 늘어난다 (외부 게임 아이콘 복제 아님) */
   .rankbadge{display:inline-block;vertical-align:middle;line-height:0}
   .rankbadge svg{display:block;overflow:visible}
-  .rankbadge.big{animation:rankFloat 2.6s ease-in-out infinite}
+  .rankbadge.big{animation:rankFloat 2.6s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(0,0,0,.28))}
   .rankbadge.top svg{animation:rankGlow 1.8s ease-in-out infinite}
+  .rankrays{transform-origin:60px 58px;animation:rankSpin 26s linear infinite}
   @keyframes rankFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-  @keyframes rankGlow{0%,100%{filter:drop-shadow(0 0 3px rgba(255,209,102,.65))}50%{filter:drop-shadow(0 0 13px rgba(255,107,157,.95))}}
-  .rankladder{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:9px 0 3px}
-  .rankladder figure{width:45px;margin:0;text-align:center;font-size:9.5px;font-weight:800;line-height:1.25;opacity:.72}
-  .rankladder figure.cur{opacity:1;transform:scale(1.14)}
+  @keyframes rankGlow{0%,100%{filter:drop-shadow(0 0 4px rgba(255,209,102,.7))}50%{filter:drop-shadow(0 0 16px rgba(255,107,157,.95))}}
+  @keyframes rankSpin{to{transform:rotate(360deg)}}
+  /* 현재 배지 옆 누르기 버튼: 전체 계급은 평소 숨기고 눌렀을 때만 펼친다 */
+  .rankhead{display:flex;align-items:center;justify-content:center;gap:12px;margin:2px 0 4px}
+  .ranktoggle{display:inline-flex;align-items:center;gap:5px;border:2px solid rgba(255,209,102,.95);background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border-radius:999px;padding:9px 13px;font-size:12.5px;font-weight:900;line-height:1.25;cursor:pointer;box-shadow:0 4px 14px rgba(124,58,237,.38);-webkit-tap-highlight-color:transparent}
+  .ranktoggle:active{transform:scale(.96)}
+  .ranktoggle-arrow{font-size:21px;line-height:1}
+  .rankladderwrap{display:none}
+  .rankladderwrap.open{display:block;animation:rankLadderIn .28s ease}
+  @keyframes rankLadderIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+  .rankladder{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:9px 0 3px}
+  .rankladder figure{width:54px;margin:0;padding:4px 0 5px;border-radius:12px;text-align:center;font-size:10px;font-weight:800;line-height:1.3;opacity:.78}
+  .rankladder figure.cur{opacity:1;transform:scale(1.08);background:rgba(255,209,102,.22);outline:1.5px solid rgba(255,209,102,.85)}
   .rankladder figcaption{margin-top:1px;white-space:nowrap}
-  @media(prefers-reduced-motion:reduce){.rankbadge.big,.rankbadge.top svg{animation:none}}
+  .rankladder figcaption small{display:block;font-size:8.5px;font-weight:700;opacity:.75;margin:0}
+  @media(prefers-reduced-motion:reduce){.rankbadge.big,.rankbadge.top svg,.rankrays,.rankladderwrap.open{animation:none}}
 </style>
 </head>
 <body>
@@ -219,37 +230,64 @@ const RANKS=[
  {name:'그랜드마스터',icon:'🔥',need:3000,c:['#ffb25e','#dc2626'],gem:'#ffe4e6',trim:'#991b1b'},
  {name:'챌린저',icon:'🏆',need:4000,c:['#fff3a6','#ff6b9d'],gem:'#ffffff',trim:'#b45309'}
 ];
-// 히나 자체 배지: 방패에서 시작해 날개·보석·왕관·빛살이 단계마다 늘어난다. 외부 게임 아이콘을 따라 만들지 않았다.
+// 히나 자체 배지: 각진 문장 방패에서 시작해 날개 칼날·보석·왕관·빛살·리본 별이 단계마다 늘어난다.
+// 리그오브레전드 등 외부 게임 아이콘을 따라 만들지 않은 자체 디자인이다.
+let rankBadgeSeq=0;
 function rankBadge(rank,size){
-  size=size||72;const i=Math.max(0,RANKS.indexOf(rank)),id='hinaRank'+i+'_'+size;
+  size=size||72;const i=Math.max(0,RANKS.indexOf(rank)),id='hinaRank'+i+'_'+size+'_'+(++rankBadgeSeq);
+  const trim2=i>=7?'#ffd166':rank.trim;
   const stops=i===9
-    ?'<stop offset="0" stop-color="#fff7ad"/><stop offset=".35" stop-color="#6ee7ff"/><stop offset=".65" stop-color="#c084fc"/><stop offset="1" stop-color="#ff6b9d"/>'
-    :'<stop offset="0" stop-color="'+rank.c[0]+'"/><stop offset="1" stop-color="'+rank.c[1]+'"/>';
+    ?'<stop offset="0" stop-color="#fff7ad"/><stop offset=".3" stop-color="#6ee7ff"/><stop offset=".55" stop-color="#c084fc"/><stop offset=".8" stop-color="#ff6b9d"/><stop offset="1" stop-color="#ffd166"/>'
+    :'<stop offset="0" stop-color="'+rank.c[0]+'"/><stop offset=".45" stop-color="'+rank.c[1]+'"/><stop offset=".72" stop-color="'+rank.c[0]+'" stop-opacity=".9"/><stop offset="1" stop-color="'+rank.c[1]+'"/>';
   let back='';
-  if(i>=8)back+='<path d="M50 2 C58 16 74 18 72 34 C84 27 88 42 80 52 C92 54 88 72 74 76 L26 76 C12 72 8 54 20 52 C12 42 16 27 28 34 C26 18 42 16 50 2Z" fill="'+(i===9?'#ffd166':'#f97316')+'" opacity=".38"/>';
-  if(i===9){for(let a=0;a<12;a++){const r=a*Math.PI/6,x1=50+Math.cos(r)*34,y1=48+Math.sin(r)*34,x2=50+Math.cos(r)*47,y2=48+Math.sin(r)*47;back+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#ffd166" stroke-width="3" stroke-linecap="round" opacity=".85"/>'}}
+  if(i>=6){let rays='';for(let a=0;a<12;a++){const r=a*Math.PI/6,r1=39,r2=i===9?53:48;rays+='<line x1="'+(60+Math.cos(r)*r1).toFixed(1)+'" y1="'+(58+Math.sin(r)*r1).toFixed(1)+'" x2="'+(60+Math.cos(r)*r2).toFixed(1)+'" y2="'+(58+Math.sin(r)*r2).toFixed(1)+'" stroke="'+(i>=8?'#ffd166':rank.gem)+'" stroke-width="3" stroke-linecap="round" opacity=".55"/>'}back+='<g class="rankrays">'+rays+'</g>'}
+  if(i>=8)back+='<path d="M60 2 C70 18 88 20 86 38 C100 30 106 48 96 60 C110 62 106 84 90 90 L30 90 C14 84 10 62 24 60 C14 48 20 30 34 38 C32 20 50 18 60 2Z" fill="'+(i===9?'#ffd166':'#f97316')+'" opacity=".32"/>';
   let wings='';
-  if(i>=3){
-    const layers=i>=7?3:(i>=5?2:1);
-    for(let l=0;l<layers;l++){const y=38+l*11,s=1-l*.16;
-      wings+='<path d="M29 '+(y+8)+' C14 '+(y-4)+' 5 '+(y-2)+' 2 '+(y+3)+' C11 '+(y+8)+' 20 '+(y+13)+' 29 '+(y+16)+'Z" fill="url(#'+id+')" stroke="'+rank.trim+'" stroke-width="2" opacity="'+(1-l*.18)+'"/>';
-      wings+='<path d="M71 '+(y+8)+' C86 '+(y-4)+' 95 '+(y-2)+' 98 '+(y+3)+' C89 '+(y+8)+' 80 '+(y+13)+' 71 '+(y+16)+'Z" fill="url(#'+id+')" stroke="'+rank.trim+'" stroke-width="2" opacity="'+(1-l*.18)+'"/>';
+  if(i===1){
+    wings+='<path d="M36 44 L18 34 L24 52 L36 58Z" fill="url(#'+id+')" stroke="'+rank.trim+'" stroke-width="2" stroke-linejoin="round"/>';
+    wings+='<path d="M84 44 L102 34 L96 52 L84 58Z" fill="url(#'+id+')" stroke="'+rank.trim+'" stroke-width="2" stroke-linejoin="round"/>';
+  }else if(i>=2){
+    const layers=i>=8?5:(i>=6?4:(i>=4?3:2));
+    for(let l=0;l<layers;l++){const y=32+l*13,tipX=5+l*4,tipY=y-15+l*5,notchX=19+l*2;
+      wings+='<path d="M39 '+y+' L'+tipX+' '+tipY+' L'+notchX+' '+(y+5)+' L39 '+(y+15)+'Z" fill="url(#'+id+')" stroke="'+trim2+'" stroke-width="2" stroke-linejoin="round" opacity="'+(1-l*.11)+'"/>';
+      wings+='<path d="M81 '+y+' L'+(120-tipX)+' '+tipY+' L'+(120-notchX)+' '+(y+5)+' L81 '+(y+15)+'Z" fill="url(#'+id+')" stroke="'+trim2+'" stroke-width="2" stroke-linejoin="round" opacity="'+(1-l*.11)+'"/>';
     }
   }
   let crown='';
-  if(i>=7)crown='<path d="M34 17 L40 6 L47 15 L50 3 L53 15 L60 6 L66 17 L63 24 L37 24Z" fill="#ffd166" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="17" r="3" fill="'+rank.gem+'"/>';
-  const chevrons=Array.from({length:Math.min(4,Math.floor(i/2)+ (i>0?1:0))},(_,k)=>'<path d="M38 '+(76-k*6)+' L50 '+(70-k*6)+' L62 '+(76-k*6)+'" fill="none" stroke="'+rank.gem+'" stroke-width="3" stroke-linecap="round" opacity=".95"/>').join('');
-  const sparkles=i>=6?'<path d="M24 24 l2 6 6 2 -6 2 -2 6 -2-6 -6-2 6-2Z M78 20 l1.6 5 5 1.6 -5 1.6 -1.6 5 -1.6-5 -5-1.6 5-1.6Z" fill="#fff" opacity=".95"/>':'';
-  return '<span class="rankbadge'+(size>=70?' big':'')+(i>=8?' top':'')+'" role="img" aria-label="'+rank.name+' 계급 배지"><svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1">'+stops+'</linearGradient></defs>'
+  if(i>=7)crown='<path d="M40 23 L46 8 L54 18 L60 4 L66 18 L74 8 L80 23 L76 31 L44 31Z" fill="#ffd166" stroke="#92400e" stroke-width="2.2" stroke-linejoin="round"/><circle cx="48" cy="22" r="3" fill="'+rank.gem+'"/><circle cx="60" cy="20" r="3.8" fill="#ffffff"/><circle cx="72" cy="22" r="3" fill="'+rank.gem+'"/>';
+  else if(i>=4)crown='<path d="M60 3 L67 11 L60 20 L53 11Z" fill="'+rank.gem+'" stroke="'+trim2+'" stroke-width="2" stroke-linejoin="round"/>';
+  const sideGems=i>=5?'<path d="M40 43 L46 52 L40 61 L34 52Z M80 43 L86 52 L80 61 L74 52Z" fill="'+rank.gem+'" stroke="'+trim2+'" stroke-width="1.8" stroke-linejoin="round"/>':'';
+  const starCount=i===9?5:Math.min(4,Math.floor(i/2)+(i>2?1:0));
+  let stars='';
+  for(let s=0;s<starCount;s++){const x=60+(s-(starCount-1)/2)*12;stars+='<path d="M'+x+' 97 l2.2 4.4 4.8.7 -3.5 3.4 .8 4.8 -4.3-2.3 -4.3 2.3 .8-4.8 -3.5-3.4 4.8-.7Z" fill="#ffffff" opacity=".95"/>'}
+  const sparkles=i>=5?'<path d="M22 22 l2.2 6.5 6.5 2.2 -6.5 2.2 -2.2 6.5 -2.2-6.5 -6.5-2.2 6.5-2.2Z M99 17 l1.8 5.4 5.4 1.8 -5.4 1.8 -1.8 5.4 -1.8-5.4 -5.4-1.8 5.4-1.8Z" fill="#fff" opacity=".95"/>':'';
+  return '<span class="rankbadge'+(size>=70?' big':'')+(i>=8?' top':'')+'" role="img" aria-label="'+rank.name+' 계급 배지"><svg width="'+size+'" height="'+size+'" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1">'+stops+'</linearGradient></defs>'
     +back+wings+crown
-    +'<path d="M50 14 L76 23 V48 C76 68 65 82 50 91 C35 82 24 68 24 48 V23Z" fill="url(#'+id+')" stroke="'+rank.trim+'" stroke-width="'+(i>=7?4:3)+'" stroke-linejoin="round"/>'
-    +'<path d="M50 22 L68 28 V47 C68 61 60 72 50 79 C40 72 32 61 32 47 V28Z" fill="rgba(255,255,255,.20)" stroke="rgba(255,255,255,.75)" stroke-width="1.6"/>'
-    +'<path d="M50 31 L61 45 L50 64 L39 45Z" fill="'+rank.gem+'" stroke="'+rank.trim+'" stroke-width="2.4" stroke-linejoin="round"/>'
-    +'<path d="M39 45 H61 M50 31 L45 45 L50 64 L55 45" fill="none" stroke="'+rank.trim+'" stroke-width="1.3" opacity=".55"/>'
-    +chevrons+sparkles+'</svg></span>';
+    +'<path d="M60 16 L88 26 L84 58 C82 80 72 96 60 106 C48 96 38 80 36 58 L32 26Z" fill="url(#'+id+')" stroke="'+trim2+'" stroke-width="'+(i>=7?4.5:3.5)+'" stroke-linejoin="round"/>'
+    +'<path d="M60 16 L32 26 L36 58 C38 80 48 96 60 106Z" fill="#ffffff" opacity=".18"/>'
+    +'<path d="M60 16 L88 26 L84 58 C82 80 72 96 60 106Z" fill="#000000" opacity=".14"/>'
+    +'<path d="M60 26 L78 33 L75 57 C73 73 67 85 60 92 C53 85 47 73 45 57 L42 33Z" fill="rgba(10,10,30,.22)" stroke="rgba(255,255,255,.8)" stroke-width="1.6" stroke-linejoin="round"/>'
+    +sideGems
+    +'<path d="M60 34 L72 50 L60 76 L48 50Z" fill="'+rank.gem+'" stroke="'+trim2+'" stroke-width="2.6" stroke-linejoin="round"/>'
+    +'<path d="M48 50 H72 M60 34 L54 50 L60 76 L66 50" fill="none" stroke="'+rank.trim+'" stroke-width="1.3" opacity=".5"/>'
+    +'<path d="M54 43 L60 36 L58 49Z" fill="#ffffff" opacity=".75"/>'
+    +'<path d="M33 95 L87 95 L81 111 L60 104 L39 111Z" fill="'+(i>=7?'#b45309':rank.trim)+'" stroke="'+trim2+'" stroke-width="2" stroke-linejoin="round"/>'
+    +stars+sparkles+'</svg></span>';
+}
+// 현재 배지 + 옆 누르기 버튼. 전체 계급 목록은 평소 숨겨 두고 버튼을 눌렀을 때만 펼친다.
+function rankHead(cur){
+  return '<span class="rankhead">'+rankBadge(cur,104)
+    +'<button type="button" class="ranktoggle" aria-expanded="false" aria-controls="rankLadderWrap" onclick="toggleRankLadder(this)"><span>전체<br>계급</span><span class="ranktoggle-arrow">›</span></button></span>';
+}
+function toggleRankLadder(btn){
+  const w=document.getElementById('rankLadderWrap');if(!w)return;
+  const open=w.classList.toggle('open');
+  btn.setAttribute('aria-expanded',open?'true':'false');
+  btn.querySelector('.ranktoggle-arrow').textContent=open?'‹':'›';
+  btn.querySelector('span').innerHTML=open?'계급<br>닫기':'전체<br>계급';
 }
 function rankLadder(curName){
-  return '<span class="rankladder">'+RANKS.map(r=>'<figure class="'+(r.name===curName?'cur':'')+'">'+rankBadge(r,38)+'<figcaption>'+r.name+'</figcaption></figure>').join('')+'</span>';
+  return '<span class="rankladderwrap" id="rankLadderWrap"><span class="rankladder">'+RANKS.map(r=>'<figure class="'+(r.name===curName?'cur':'')+'">'+rankBadge(r,46)+'<figcaption>'+r.name+'<small>'+r.need+'점</small></figcaption></figure>').join('')+'</span></span>';
 }
 function getRankData(){
   let r=loadJSON('hinaquiz_rank',null);
@@ -338,7 +376,7 @@ function refreshHome(){
   const st=getAttendance(),rk=myRank();
   const daysToReward=((7-((st.count||0)%7))%7)||7;
   const friendRank=(()=>{try{const m=location.hash.match(/rank=([^&]+)/);return m?decodeURIComponent(m[1]):''}catch(e){return ''}})();
-  $('rankBox').innerHTML='<span style="display:block">'+rankBadge(rk.cur,92)+'</span><span style="font-size:21px">내 계급 <b>'+rk.cur.name+'</b> · '+rk.points+'점</span>'
+  $('rankBox').innerHTML=rankHead(rk.cur)+'<span style="font-size:21px">내 계급 <b>'+rk.cur.name+'</b> · '+rk.points+'점</span>'
     +'<small>'+(rk.next?('다음 계급 '+rankBadge(rk.next,30)+' '+rk.next.name+'까지 '+rk.toNext+'점 남았어요 (맞히면 +10점, 보너스 +20점)'):'최고 계급 챌린저예요! 🏆')
     +(friendRank?'<br>👀 도전한 친구 계급: <b>'+friendRank.replace(/[<>&"]/g,'')+'</b> — 이겨보세요!':'')+'</small>'
     +((st.count||0)>0?('🔥 연속 출석 <b>'+st.count+'일</b>'):'🌱 오늘 퀴즈를 끝내면 연속 출석이 시작돼요!')
