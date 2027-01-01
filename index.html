@@ -58,8 +58,7 @@
   .rankbadge svg{display:block;overflow:visible}
   .rankbadge.big{animation:rankFloat 2.6s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(0,0,0,.28))}
   .rankbadge.top svg{animation:rankGlow 1.8s ease-in-out infinite}
-  /* 은관은 은은하게, 금관은 강하게 반짝인다 */
-  .rankbadge.bronze svg{animation:rankGlowMoon 3s ease-in-out infinite}
+  /* 동관은 빛나지 않고, 은관은 은은하게, 금관은 강하게 반짝인다 */
   .rankbadge.silver svg{animation:rankGlowSilver 3.2s ease-in-out infinite}
   .rankbadge.gold svg{animation:rankGlowGold 1.35s ease-in-out infinite}
   /* 달(초승달)은 은은한 보랏빛 후광 */
@@ -253,7 +252,7 @@ function markAttendance(){
   return st;
 }
 // 계급 배지: 해골에서 금관까지. 맞히면 점수가 쌓이고, 기록은 이 기기에 남아 다시 와도 계급이 보인다.
-// 계급 흐름은 해골→망치→도끼→별→달→동관→은관→금관. 해골 다음은 롤식 날개 방패 엠블럼 느낌만 참고한 자체 SVG 디자인이다.
+// 계급 흐름은 해골→망치→도끼→별→달→동관→은관→금관. 돌망치부터 별까지만 롤식 날개 방패 엠블럼, 달부터 금관은 엠블럼 없이 그림만 크게 보인다.
 const RANKS=[
  {name:'해골',icon:'💀',need:0,c:['#f5f0e1','#b8ad94'],gem:'#e7dfc8',trim:'#57503f'},
  {name:'돌망치',icon:'🔨',need:100,c:['#b8bcc4','#666e7a'],gem:'#e5e7eb',trim:'#3f4652'},
@@ -286,7 +285,7 @@ function rankBadge(rank,size){
     if(i===7)defs+='<mask id="'+id+'mm"><circle cx="56" cy="60" r="43" fill="#fff"/><circle cx="79" cy="47" r="37" fill="#000"/></mask>';
   }
   let back='';
-  if(i>=1){ // 롤식 날개 방패 엠블럼 (자체 디자인): 양쪽 날개 3겹 + 방패 + 위 보석
+  if(i>=1&&i<=6){ // 롤식 날개 방패 엠블럼 (자체 디자인): 돌망치부터 별까지만, 달부터 금관은 엠블럼 없음
     const wing='<path d="M36 40 C22 30 12 19 7 6 C20 10 32 19 40 30Z"/><path d="M33 56 C19 50 9 41 4 28 C17 30 29 38 37 47Z"/><path d="M33 72 C21 70 11 64 5 53 C17 53 28 59 35 66Z"/>';
     back='<g fill="url(#'+id+'metal)" stroke="'+rank.trim+'" stroke-width="2.4" stroke-linejoin="round">'+wing+'<g transform="translate(120 0) scale(-1 1)">'+wing+'</g></g>'
       +'<path d="M60 6 L94 18 V56 C94 84 80 102 60 114 C40 102 26 84 26 56 V18Z" fill="url(#'+id+'shield)" stroke="'+rank.trim+'" stroke-width="3.2" stroke-linejoin="round"/>'
@@ -338,7 +337,7 @@ function rankBadge(rank,size){
       +'<path d="M57 17 A43 43 0 1 0 94 81" fill="none" stroke="#fff7cc" stroke-width="3" stroke-linecap="round" opacity=".9"/>'
       +'<path d="M90 26 l2.6 6.8 6.8 2.6 -6.8 2.6 -2.6 6.8 -2.6-6.8 -6.8-2.6 6.8-2.6Z" fill="#fff3a6" stroke="#d97706" stroke-width="1.2" stroke-linejoin="round"/>'
       +'<path d="M100 54 l1.7 4.4 4.4 1.7 -4.4 1.7 -1.7 4.4 -1.7-4.4 -4.4-1.7 4.4-1.7Z" fill="#e0e7ff"/>';
-  }else{ // 은관·금관: 포트리스식 게임 계급 느낌의 통통한 3봉 왕관 (자체 SVG 디자인, 원본 복제 아님)
+  }else{ // 동관·은관·금관: 포트리스식 게임 계급 느낌의 통통한 3봉 왕관 (자체 SVG 디자인, 원본 복제 아님)
     const body='M20 82 C16 60 13 42 12 26 L40 52 C46 40 53 25 60 14 C67 25 74 40 80 52 L108 26 C107 42 104 60 100 82Z';
     symbol='<ellipse cx="60" cy="107" rx="38" ry="6.5" fill="rgba(0,0,0,.30)"/>'
       +'<path d="'+body+'" transform="translate(0 5.5)" fill="'+rank.trim+'" opacity=".40"/>'
@@ -371,13 +370,13 @@ function rankBadge(rank,size){
   }else if(i===9){ // 은관: 반짝이 2개가 천천히 은은하게 빛난다
     sparkles='<path class="rankspark silverspark" style="animation-delay:0s" d="M18 16 l2 6 6 2 -6 2 -2 6 -2-6 -6-2 6-2Z" fill="#f4faff"/>'
       +'<path class="rankspark silverspark" style="animation-delay:1.6s" d="M102 88 l1.7 5 5 1.7 -5 1.7 -1.7 5 -1.7-5 -5-1.7 5-1.7Z" fill="#eaf6ff"/>';
-  }else if(i>=6){
+  }else if(i>=6&&i!==8){ // 동관(i=8)은 반짝이 없이 차분하게
     sparkles='<path d="M18 20 l2 6 6 2 -6 2 -2 6 -2-6 -6-2 6-2Z M102 86 l1.7 5 5 1.7 -5 1.7 -1.7 5 -1.7-5 -5-1.7 5-1.7Z" fill="#fff" opacity=".95"/>';
   }
   return '<span class="rankbadge'+(size>=70?' big':'')+(i===6?' star':i===7?' moon':i===8?' bronze':i===9?' silver':i===10?' gold':'')+'" role="img" aria-label="'+rank.name+' 계급 배지"><svg width="'+size+'" height="'+size+'" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1">'+stops+'</linearGradient>'+defs+'</defs>'
     +back
     +(i===0?'<circle cx="60" cy="60" r="46" fill="rgba(15,15,40,.18)" stroke="'+rank.trim+'" stroke-width="2" stroke-dasharray="3 5" opacity=".55"/>':'')
-    +(i>=1?'<g transform="translate(60 63) scale(.72) translate(-60 -60)">'+symbol+'</g>':symbol)+sparkles+'</svg></span>';
+    +(i>=1&&i<=6?'<g transform="translate(60 63) scale(.72) translate(-60 -60)">'+symbol+'</g>':symbol)+sparkles+'</svg></span>';
 }
 // 현재 배지 + 옆 누르기 버튼. 전체 계급 목록은 평소 숨겨 두고 버튼을 눌렀을 때만 펼친다.
 function rankHead(cur){
