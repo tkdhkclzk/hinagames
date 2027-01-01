@@ -1161,7 +1161,7 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
 <!-- 홈 화면 설치 안내 (PWA) -->
 <div id="pwaInstallBanner" style="display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;max-width:520px;margin:0 auto;background:#ffffff;color:#1a1a1a;border:3px solid #2b1b4d;border-radius:20px;padding:14px 16px;box-shadow:0 10px 32px rgba(0,0,0,.28);font-family:inherit;text-align:left">
   <button type="button" id="pwaInstallClose" aria-label="닫기" style="position:absolute;top:6px;right:10px;background:none;border:0;font-size:22px;line-height:1;cursor:pointer;color:#666;padding:6px">✕</button>
-  <div style="font-size:16px;font-weight:900;line-height:1.4;padding-right:28px">📱 앱처럼 설치하기</div>
+  <div id="pwaInstallTitle" style="font-size:16px;font-weight:900;line-height:1.4;padding-right:28px">📱 앱처럼 설치하기</div>
   <div id="pwaInstallSub" style="font-size:13.5px;line-height:1.55;margin-top:4px;color:#444">홈 화면에 깔면 아이콘 눌러 바로 열려요. 계급·포인트 그대로예요!</div>
   <button type="button" id="pwaInstallBtn" style="display:none;margin-top:12px;width:100%;background:#2b1b4d;color:#fff;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:900;cursor:pointer">📱 앱처럼 설치하기</button>
 </div>
@@ -1198,6 +1198,27 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
       }
     }).catch(function(){ installing=false; });
   }
+
+  function showIosGuide(){
+    var old=document.getElementById('pwaIosGuide'); if(old) old.remove();
+    var g=document.createElement('div'); g.id='pwaIosGuide';
+    g.setAttribute('style','position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.72);font-family:inherit;color:#1a1a1a');
+    g.innerHTML='<div style="position:absolute;left:12px;right:12px;bottom:86px;max-width:520px;margin:0 auto;background:#fff;border-radius:24px;padding:22px 20px 18px;box-shadow:0 14px 40px rgba(0,0,0,.4);text-align:left">'
+      +'<button type="button" id="pwaIosGuideClose" aria-label="닫기" style="position:absolute;top:8px;right:12px;background:none;border:0;font-size:26px;line-height:1;cursor:pointer;color:#666;padding:8px">✕</button>'
+      +'<div style="font-size:22px;font-weight:950;line-height:1.35;padding-right:34px">📱 아이폰 설치 방법</div>'
+      +'<div style="font-size:19px;font-weight:900;line-height:1.65;margin-top:14px">① 아래 <span style="color:#2563eb">공유 버튼(⬆️)</span> 누르기</div>'
+      +'<div style="font-size:19px;font-weight:900;line-height:1.65">② <span style="color:#db2777">“홈 화면에 추가”</span> 누르기</div>'
+      +'<div style="font-size:15px;line-height:1.6;color:#444;margin-top:10px">그러면 홈 화면에 앱 아이콘이 생겨요!</div>'
+      +'<button type="button" id="pwaIosGuideOk" style="margin-top:16px;width:100%;background:#2563eb;color:#fff;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:950;cursor:pointer">알겠어요</button>'
+      +'</div>'
+      +'<div aria-hidden="true" style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:64px;line-height:1;color:#facc15;text-shadow:0 3px 10px rgba(0,0,0,.6);animation:pwaArrowBounce .8s ease-in-out infinite alternate">⬇️</div>'
+      +'<style>@keyframes pwaArrowBounce{from{transform:translateX(-50%) translateY(0)}to{transform:translateX(-50%) translateY(12px)}}</style>';
+    document.body.appendChild(g);
+    function closeGuide(){ g.remove(); }
+    document.getElementById('pwaIosGuideClose').addEventListener('click',closeGuide);
+    document.getElementById('pwaIosGuideOk').addEventListener('click',closeGuide);
+    g.addEventListener('click',function(e){ if(e.target===g) closeGuide(); });
+  }
   document.getElementById('pwaInstallClose').addEventListener('click',function(e){
     e.stopPropagation();
     banner.style.display='none';
@@ -1213,22 +1234,22 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
   });
   btn.addEventListener('click',function(e){
     e.stopPropagation();
-    install();
+    if(deferred){ install(); return; }
+    if(isIOS && isSafari){ showIosGuide(); }
   });
   banner.addEventListener('click',function(e){
     if(e.target && e.target.id==='pwaInstallClose') return;
     if(deferred){ install(); return; }
-    if(isIOS && isSafari){
-      sub.style.background='#fff3cd';
-      sub.style.borderRadius='10px';
-      sub.style.padding='8px 10px';
-      sub.style.fontWeight='900';
-      setTimeout(function(){ sub.style.background=''; },1600);
-    }
+    if(isIOS && isSafari){ showIosGuide(); }
   });
   window.addEventListener('appinstalled',function(){ banner.style.display='none'; });
   if(isIOS && isSafari){
-    sub.innerHTML='아래 <b>공유 버튼(⬆️)</b>을 누르고 <b>“홈 화면에 추가”</b>를 선택하면 앱처럼 깔려요!';
+    var title=document.getElementById('pwaInstallTitle');
+    if(title) title.textContent='📱 눌러서 설치 방법 보기';
+    sub.innerHTML='아이폰은 이 칸을 누르면 <b>설치 방법</b>이 크게 떠요!';
+    btn.textContent='📱 설치 방법 보기';
+    btn.style.display='block';
+    banner.style.cursor='pointer';
     show();
   }
 })();
