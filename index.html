@@ -162,7 +162,7 @@
   </section>
 
   <section class="card hidden" id="quiz">
-    <div class="meta"><span id="progress"></span><span id="timerText"></span></div>
+    <div class="meta"><button id="quizHomeBtn" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);color:inherit;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;cursor:pointer">🏠 홈으로</button><span id="progress"></span><span id="timerText"></span></div>
     <div class="timerbar"><div class="timerfill" id="timerFill"></div></div>
     <span class="cat" id="cat"></span>
     <div class="q" id="question"></div>
@@ -170,6 +170,7 @@
     <div class="choices" id="choices"></div>
     <div class="explain" id="explain"></div>
     <button class="btn hidden" id="nextBtn">다음 문제</button>
+    <button class="btn secondary" id="quitBtn" style="margin-top:10px">그만하고 처음으로</button>
   </section>
 
   <section class="card hidden" id="result">
@@ -891,6 +892,9 @@ $('startPractice').onclick=()=>start('practice');
 $('practiceBtn').onclick=()=>start('practice');
 $('topicsBtn').onclick=()=>{refreshHome();show('home');$('topics').scrollIntoView({behavior:'smooth'})};
 $('homeBtn').onclick=()=>{refreshHome();show('home')};
+function quitQuiz(){clearInterval(timer);if('speechSynthesis' in window)speechSynthesis.cancel();refreshHome();show('home');window.scrollTo({top:0,behavior:'smooth'})}
+$('quizHomeBtn').onclick=quitQuiz;
+$('quitBtn').onclick=quitQuiz;
 
 // 저장 코드 이어하기: 계급·점수·연속 출석·힌트권을 코드/링크로 다른 기기에 옮긴다 (PC→모바일, 모바일→PC 모두 가능)
 const SAVE_CODE_PREFIX='HINA-QUIZ-1.';
