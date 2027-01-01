@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>히나퀴즈 | 히나게임즈</title>
+<meta name="description" content="히나게임즈의 매일 상식 퀴즈. 하루 10문제, 문제당 15초, 결과 공유 카드까지.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;background:linear-gradient(160deg,#141433,#2b1b4d 55%,#4a145a);color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 40px}
+  header{text-align:center;margin:12px 0 6px}
+  .brand{font-size:13px;letter-spacing:3px;color:#ffd166;font-weight:700}
+  h1{font-size:40px;font-weight:900;margin:4px 0}
+  .sub{color:#cfc8ff;font-size:14px}
+  main{width:100%;max-width:520px;margin-top:20px}
+  .card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:24px 20px;backdrop-filter:blur(6px)}
+  .meta{display:flex;justify-content:space-between;color:#cfc8ff;font-size:13px;margin-bottom:14px}
+  .timerbar{height:8px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;margin-bottom:18px}
+  .timerfill{height:100%;background:linear-gradient(90deg,#ffd166,#ff6b9d);border-radius:99px;transition:width .1s linear}
+  .cat{display:inline-block;background:#ffd166;color:#2b1b4d;font-weight:800;font-size:12px;padding:4px 10px;border-radius:99px;margin-bottom:12px}
+  .q{font-size:22px;font-weight:800;line-height:1.45;margin-bottom:20px;word-break:keep-all}
+  .choices{display:grid;gap:10px}
+  .choice{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);color:#fff;font-size:17px;font-weight:700;padding:15px;border-radius:14px;cursor:pointer;text-align:left;transition:.15s}
+  .choice:hover:not(:disabled){background:rgba(255,255,255,.2)}
+  .choice.correct{background:#1d9e6c;border-color:#1d9e6c}
+  .choice.wrong{background:#d6455a;border-color:#d6455a}
+  .choice:disabled{cursor:default;opacity:.92}
+  .explain{display:none;margin-top:16px;background:rgba(0,0,0,.25);border-radius:12px;padding:14px;font-size:15px;line-height:1.6}
+  .btn{display:block;width:100%;margin-top:16px;background:linear-gradient(90deg,#ffd166,#ff9f43);color:#2b1b4d;border:none;font-size:18px;font-weight:900;padding:16px;border-radius:14px;cursor:pointer}
+  .btn.secondary{background:rgba(255,255,255,.14);color:#fff}
+  .big{font-size:56px;font-weight:900;text-align:center;margin:10px 0}
+  .center{text-align:center}
+  .grid{font-size:30px;letter-spacing:4px;text-align:center;margin:14px 0;line-height:1.5}
+  .streak{color:#ffd166;font-weight:800}
+  .sponsor{margin-top:18px;border:2px dashed rgba(255,255,255,.35);border-radius:16px;padding:22px;text-align:center;color:#cfc8ff;font-size:13px}
+  .sponsor b{color:#fff;display:block;font-size:15px;margin-bottom:4px}
+  footer{margin-top:26px;color:#9d94d6;font-size:12px;text-align:center;line-height:1.7}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">HINAGAMES</div>
+  <h1>히나퀴즈</h1>
+  <div class="sub">매일 상식 퀴즈 10문제 · 문제당 15초</div>
+</header>
+<main>
+  <section class="card" id="home">
+    <p class="center" id="homeMsg" style="line-height:1.7">오늘의 퀴즈 10문제가 준비됐어요.<br>다 맞히면 공유 카드로 자랑해보세요!</p>
+    <p class="center" style="margin-top:12px">연속 기록 <span class="streak" id="streakHome">0일</span></p>
+    <button class="btn" id="startDaily">오늘의 퀴즈 시작</button>
+    <button class="btn secondary" id="startPractice">지난 문제 연습 모드</button>
+  </section>
+
+  <section class="card hidden" id="quiz">
+    <div class="meta"><span id="progress"></span><span id="timerText"></span></div>
+    <div class="timerbar"><div class="timerfill" id="timerFill"></div></div>
+    <span class="cat" id="cat"></span>
+    <div class="q" id="question"></div>
+    <div class="choices" id="choices"></div>
+    <div class="explain" id="explain"></div>
+    <button class="btn hidden" id="nextBtn">다음 문제</button>
+  </section>
+
+  <section class="card hidden" id="result">
+    <p class="center" id="resultTitle" style="font-weight:800"></p>
+    <div class="big" id="score"></div>
+    <div class="grid" id="emojiGrid"></div>
+    <p class="center">연속 기록 <span class="streak" id="streakResult">0일</span></p>
+    <button class="btn" id="shareBtn">결과 공유하기</button>
+    <button class="btn secondary" id="practiceBtn">연습 모드로 더 풀기</button>
+    <button class="btn secondary" id="homeBtn">처음으로</button>
+  </section>
+
+  <div class="sponsor"><b>스폰서 슬롯</b>이 자리에 광고가 들어갈 예정이에요</div>
+</main>
+<footer>히나게임즈 · 히나퀴즈<br>기록은 이 기기에만 저장돼요. 회원가입 없이 바로 플레이!</footer>
+
+<script src="questions.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let mode='daily', quiz=[], idx=0, results=[], timer=null, remain=15, answered=false;
+
+function todayKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function seedRand(seed){let s=seed;return()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648}}
+function shuffled(arr,rand){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function dailyQuiz(){
+  const key=todayKey();let seed=0;for(const c of key)seed=seed*31+c.charCodeAt(0);
+  const rand=seedRand(seed);
+  // 카테고리별로 골고루: 각 카테고리에서 섞어 10문제 구성
+  const cats=[...new Set(QUESTIONS.map(q=>q[0]))];
+  const picked=[];
+  const pools=cats.map(c=>shuffled(QUESTIONS.filter(q=>q[0]===c),rand));
+  let round=0;
+  while(picked.length<10){for(const pool of pools){if(picked.length>=10)break;if(pool[round])picked.push(pool[round])}round++}
+  return shuffled(picked,rand);
+}
+function practiceQuiz(){return shuffled(QUESTIONS,Math.random).slice(0,10)}
+function getStreak(){return parseInt(localStorage.getItem('hinaquiz_streak')||'0',10)}
+function show(id){['home','quiz','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+
+function refreshHome(){
+  $('streakHome').textContent=getStreak()+'일';
+  const done=localStorage.getItem('hinaquiz_done_'+todayKey());
+  if(done){
+    const r=JSON.parse(done);
+    $('homeMsg').innerHTML='오늘 퀴즈는 이미 완료했어요!<br>오늘 점수 <b>'+r.score+' / 10</b> · 내일 새 문제가 나와요.';
+    $('startDaily').textContent='오늘 결과 다시 보기';
+  }
+}
+function start(m){
+  mode=m;
+  if(m==='daily'){
+    const done=localStorage.getItem('hinaquiz_done_'+todayKey());
+    if(done){showResult(JSON.parse(done).results,true);return}
+    quiz=dailyQuiz();
+  }else quiz=practiceQuiz();
+  idx=0;results=[];show('quiz');render();
+}
+function render(){
+  answered=false;remain=15;
+  const q=quiz[idx];
+  $('progress').textContent=(idx+1)+' / 10'+(mode==='practice'?' · 연습 모드':'');
+  $('cat').textContent=q[0];
+  $('question').textContent=q[1];
+  $('explain').style.display='none';
+  $('nextBtn').classList.add('hidden');
+  const choices=shuffled([q[2],q[3],q[4],q[5]],Math.random);
+  $('choices').innerHTML='';
+  choices.forEach(text=>{
+    const b=document.createElement('button');b.className='choice';b.textContent=text;
+    b.onclick=()=>answer(text,b);$('choices').appendChild(b);
+  });
+  updateTimer();
+  clearInterval(timer);
+  timer=setInterval(()=>{remain-=0.1;updateTimer();if(remain<=0){clearInterval(timer);answer(null,null)}},100);
+}
+function updateTimer(){
+  $('timerText').textContent=Math.max(0,remain).toFixed(0)+'초';
+  $('timerFill').style.width=Math.max(0,remain/15*100)+'%';
+}
+function answer(text,btn){
+  if(answered)return;answered=true;clearInterval(timer);
+  const q=quiz[idx], correct=text===q[2];
+  results.push(correct);
+  [...$('choices').children].forEach(b=>{
+    b.disabled=true;
+    if(b.textContent===q[2])b.classList.add('correct');
+    else if(b===btn)b.classList.add('wrong');
+  });
+  $('explain').innerHTML=(correct?'⭕ 정답! ':'❌ '+(text===null?'시간 초과! ':'아쉬워요! '))+'<b>정답: '+q[2]+'</b><br>'+q[6];
+  $('explain').style.display='block';
+  $('nextBtn').textContent=idx===9?'결과 보기':'다음 문제';
+  $('nextBtn').classList.remove('hidden');
+}
+$('nextBtn').onclick=()=>{idx++;if(idx<10)render();else finish()};
+function finish(){
+  if(mode==='daily'){
+    const today=todayKey();
+    const yesterday=todayKey(new Date(Date.now()-86400000));
+    const last=localStorage.getItem('hinaquiz_last');
+    let streak=getStreak();
+    if(last===yesterday)streak+=1;else if(last!==today)streak=1;
+    localStorage.setItem('hinaquiz_streak',String(streak));
+    localStorage.setItem('hinaquiz_last',today);
+    localStorage.setItem('hinaquiz_done_'+today,JSON.stringify({score:results.filter(Boolean).length,results}));
+  }
+  showResult(results,false);
+}
+function showResult(res,replay){
+  const score=res.filter(Boolean).length;
+  $('resultTitle').textContent=(mode==='practice'?'연습 모드 결과':todayKey()+' 오늘의 히나퀴즈')+(replay?' (완료)':'');
+  $('score').textContent=score+' / 10';
+  $('emojiGrid').textContent=res.map(r=>r?'🟩':'🟥').join('');
+  $('streakResult').textContent=getStreak()+'일';
+  show('result');refreshHome();
+}
+$('shareBtn').onclick=async()=>{
+  const score=results.filter(Boolean).length||JSON.parse(localStorage.getItem('hinaquiz_done_'+todayKey())||'{"score":0}').score;
+  const grid=$('emojiGrid').textContent;
+  const text='🧠 히나퀴즈 '+todayKey()+'\n'+score+' / 10\n'+grid+'\n연속 기록 '+getStreak()+'일\n#히나퀴즈 #히나게임즈';
+  if(navigator.share){try{await navigator.share({title:'히나퀴즈',text})}catch(e){}}
+  else{await navigator.clipboard.writeText(text);$('shareBtn').textContent='복사 완료! 붙여넣어 공유하세요';setTimeout(()=>$('shareBtn').textContent='결과 공유하기',2000)}
+};
+$('startDaily').onclick=()=>start('daily');
+$('startPractice').onclick=()=>start('practice');
+$('practiceBtn').onclick=()=>start('practice');
+$('homeBtn').onclick=()=>{refreshHome();show('home')};
+refreshHome();
+</script>
+</body>
+</html>
