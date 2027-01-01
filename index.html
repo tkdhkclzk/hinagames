@@ -454,18 +454,25 @@ function rankLadder(curName){
 }
 function seasonKey(){const d=new Date();const start=d.getMonth()-(d.getMonth()%2);return d.getFullYear()+'-'+(start+1);}
 function seasonLabel(){const d=new Date();const start=d.getMonth()-(d.getMonth()%2);return d.getFullYear()+'년 '+(start+1)+'~'+(start+2)+'월 시즌';}
-const SPARKLE_PRICES=[100,200,300,400,600,900,1500];
-function buySparkle(i){
-  const r=getRankData();
-  r.sparkles=r.sparkles||[];
-  if(r.sparkles.includes(i)){alert('✨ '+RANKS[i].name+' 반짝이는 이미 보유하고 있어요!');return;}
-  if((r.points||0)<SPARKLE_PRICES[i]){alert(RANKS[i].name+' 반짝이는 '+SPARKLE_PRICES[i]+'점이 필요해요! 지금 '+(r.points||0)+'점이에요.');return;}
-  r.points=(r.points||0)-SPARKLE_PRICES[i];
-  r.sparkles.push(i);saveJSON('hinaquiz_rank',r);
-  alert('✨ '+RANKS[i].name+' 반짝이를 샀어요! '+SPARKLE_PRICES[i]+'점 차감돼서 남은 포인트는 '+r.points+'점이에요!');
-  refreshHome();
-  if(typeof autoSyncRanking==='function')autoSyncRanking();
+function prevSeasonKey(){const d=new Date();const cur=new Date(d.getFullYear(),d.getMonth()-(d.getMonth()%2),1);cur.setMonth(cur.getMonth()-2);return cur.getFullYear()+'-'+(cur.getMonth()+1);}
+let prevSeasonCache={},prevSeasonSeq=0;
+async function loadPrevSeasonRecord(nick){
+  const el=document.getElementById('prevSeasonRecord');if(!el)return;
+  const name=(nick||'').trim();
+  if(!name||!/^[가-힣a-zA-Z0-9]{2,12}$/.test(name)){el.textContent='';return;}
+  const key=prevSeasonKey()+'_'+normNick(name);
+  if(prevSeasonCache[key]!==undefined){el.textContent=prevSeasonCache[key];return;}
+  const seq=++prevSeasonSeq;
+  try{
+    const list=await fetchRankingAll('games',prevSeasonKey());
+    const idx=list.findIndex(x=>normNick(x.nick)===normNick(name));
+    const text=idx>=0?'🏅 지난 시즌 기록: '+(idx+1)+'위 · '+rankInfo(list[idx].points).cur.name+' · '+list[idx].points.toLocaleString()+'점':'';
+    prevSeasonCache[key]=text;
+    const el2=document.getElementById('prevSeasonRecord');
+    if(el2&&seq===prevSeasonSeq)el2.textContent=text;
+  }catch(e){}
 }
+function previewPrevSeasonRecord(v){loadPrevSeasonRecord(v);}
 const RANK_API='https://firestore.googleapis.com/v1/projects/hina-ranking/databases/(default)/documents';
 const RANK_KEY='AIzaSyAL348mUbrT1TNrZVcLP4BSYSrA0VOy0rE';
 function normNick(n){return (n||'').trim().replace(/\s+/g,'').toLowerCase()}
@@ -558,6 +565,8 @@ async function loadRanking(){
         myEl.textContent=' · 🏆 '+(inList?'현재 ':'예상 ')+myPos+'위'+(inList?'':' (내일 반영)');
       }else myEl.textContent='';
     }
+    const prevNick=lockedNick();
+    if(prevNick)loadPrevSeasonRecord(prevNick);
   }catch(e){$('rankList').textContent='랭킹을 불러오지 못했어요. 잠시 뒤 다시 봐주세요.';}
 }
 let autoSyncTimer=null,autoSyncBusy=false,autoSyncPendingNick='',autoSyncFailAlerted=false;
@@ -739,6 +748,7 @@ function refreshHome(){
   const daysToReward=((7-((st.count||0)%7))%7)||7;
   const friendRank=(()=>{try{const m=location.hash.match(/rank=([^&]+)/);return m?decodeURIComponent(m[1]):''}catch(e){return ''}})();
   $('rankBox').innerHTML=rankHead(rk.cur)+'<span style="font-size:21px">'+(lockedNick()?'<b>'+lockedNick().replace(/[<>&"]/g,'')+'</b> · ':'')+'내 계급 <b>'+rk.cur.name+'</b> · Lv.'+levelOf(rk.points)+' · '+rk.points+'점<span id="myRankPos"></span></span>'
+    +'<div id="prevSeasonRecord" style="font-size:15px;font-weight:900;color:#ffd166;margin-top:2px"></div>'
     +levelGaugeHTML(rk.points)
     +'<small>'+(rk.next?('다음 계급 '+rankBadge(rk.next,30)+' '+rk.next.name+'까지 '+rk.toNext+'점 남았어요 (맞히면 +10점, 보너스 +20점)'):'최고 계급 금관이에요! 👑')
     +(friendRank?'<br>👀 도전한 친구 계급: <b>'+friendRank.replace(/[<>&"]/g,'')+'</b> — 이겨보세요!':'')+'</small>'
@@ -751,12 +761,11 @@ function refreshHome(){
     +((rk.points>=6000)?'<br>👑 황금 왕관 칭호 · 왕관 장식 '+Math.floor((rk.points-6000)/1000)+'개':'')
     +(((getRankData().honor||[]).length)?'<br>🏅 지난 시즌 명예: '+getRankData().honor.map(h=>h.season+' '+h.points+'점').join(' · '):'')
     +'</small>'
-    +(!lockedNick()?'<br><input id="topNickText" type="text" maxlength="12" placeholder="닉네임을 먼저 입력해줘 (한글·영어·숫자 2~12자)" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:0;margin:8px 0 2px;font-size:15px;text-align:center"/>':'')
+    +(!lockedNick()?'<br><input id="topNickText" type="text" maxlength="12" placeholder="닉네임을 먼저 입력해줘 (한글·영어·숫자 2~12자)" oninput="previewPrevSeasonRecord(this.value)" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:0;margin:8px 0 2px;font-size:15px;text-align:center"/>':'')
     +attendanceCalendarHTML(st)
     +(st.last===todayKey()?(lockedNick()?'<br><button type="button" disabled style="background:#64748b;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:900">✅ 오늘 출석 완료! 내일 또 와줘</button>':'<br><button type="button" onclick="claimAttendance()" style="background:#db2777;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer">🏆 닉네임 정하고 랭킹 자동 등록</button>')
       :'<br><button type="button" onclick="claimAttendance()" style="background:#db2777;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer">📅 출석체크하고 +30점 받기</button>')
-    +'<br><small>✨ 반짝이 상점 (포인트를 써서 사요 · 사면 그만큼 차감돼요)</small><br>'
-    +RANKS.map((r,i)=>{const owned=(getRankData().sparkles||[]).includes(i);return '<button type="button" onclick="buySparkle('+i+')" style="margin:3px;background:'+(owned?'#16a34a':'#7c3aed')+';color:#fff;border:0;border-radius:10px;padding:8px 10px;font-weight:900;font-size:12px;cursor:pointer">'+r.name+(owned?' ✨보유':' '+SPARKLE_PRICES[i]+'점')+'</button>';}).join('');
+;
   updateNickLock();
   loadRanking();
   const shareBtnEl=$('homeShareBtn');
