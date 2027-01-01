@@ -53,25 +53,25 @@
   .hintbtn:disabled{opacity:.45;cursor:not-allowed}
   .choice.hinted{opacity:.38;text-decoration:line-through}
 
-  /* 히나 자체 계급 배지: 해골·망치·도끼·별·달·은관·금관으로 올라간다 (외부 게임 아이콘 복제 아님) */
+  /* 히나 자체 계급 배지: 해골·별·달·동관·은관·금관으로 올라간다 (외부 게임 아이콘 복제 아님) */
   .rankbadge{display:inline-block;vertical-align:middle;line-height:0}
   .rankbadge svg{display:block;overflow:visible}
   .rankbadge.big{animation:rankFloat 2.6s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(0,0,0,.28))}
   .rankbadge.top svg{animation:rankGlow 1.8s ease-in-out infinite}
-  /* 동관은 빛나지 않고, 은관은 은은하게, 금관은 강하게 반짝인다 */
-  .rankbadge.silver svg{animation:rankGlowSilver 3.2s ease-in-out infinite}
-  .rankbadge.gold svg{animation:rankGlowGold 1.35s ease-in-out infinite}
+  /* 동관은 빛나지 않고, 은관은 또렷하게, 금관은 제일 강하게 반짝인다 */
+  .rankbadge.silver svg{animation:rankGlowSilver 1.7s ease-in-out infinite}
+  .rankbadge.gold svg{animation:rankGlowGold .95s ease-in-out infinite}
   /* 달(초승달)은 은은한 보랏빛 후광 */
   .rankbadge.moon svg{animation:rankGlowMoon 2.8s ease-in-out infinite}
   .rankbadge.star svg{animation:rankGlowMoon 2.4s ease-in-out infinite}
   @keyframes rankGlowMoon{0%,100%{filter:drop-shadow(0 0 4px rgba(253,224,71,.55)) drop-shadow(0 0 8px rgba(99,102,241,.45))}50%{filter:drop-shadow(0 0 10px rgba(253,224,71,.9)) drop-shadow(0 0 16px rgba(99,102,241,.7))}}
   .rankspark{transform-box:fill-box;transform-origin:center}
-  .silverspark{animation:rankTwinkleSilver 3.2s ease-in-out infinite}
-  .goldspark{animation:rankTwinkleGold 1.1s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(255,215,64,.95))}
-  @keyframes rankGlowSilver{0%,100%{filter:drop-shadow(0 0 3px rgba(203,225,255,.45))}50%{filter:drop-shadow(0 0 9px rgba(186,220,255,.75))}}
-  @keyframes rankGlowGold{0%,100%{filter:drop-shadow(0 0 7px rgba(255,209,102,.85))}50%{filter:drop-shadow(0 0 22px rgba(255,183,0,1)) drop-shadow(0 0 10px rgba(255,107,157,.8))}}
-  @keyframes rankTwinkleSilver{0%,100%{opacity:.18;transform:scale(.65) rotate(0deg)}50%{opacity:.65;transform:scale(1.05) rotate(20deg)}}
-  @keyframes rankTwinkleGold{0%,100%{opacity:.25;transform:scale(.55) rotate(0deg)}50%{opacity:1;transform:scale(1.35) rotate(35deg)}}
+  .silverspark{animation:rankTwinkleSilver 1.6s ease-in-out infinite;filter:drop-shadow(0 0 4px rgba(186,220,255,.95))}
+  .goldspark{animation:rankTwinkleGold .8s ease-in-out infinite;filter:drop-shadow(0 0 7px rgba(255,215,64,1))}
+  @keyframes rankGlowSilver{0%,100%{filter:drop-shadow(0 0 6px rgba(203,225,255,.7))}50%{filter:drop-shadow(0 0 16px rgba(186,220,255,1)) drop-shadow(0 0 7px rgba(255,255,255,.9))}}
+  @keyframes rankGlowGold{0%,100%{filter:drop-shadow(0 0 11px rgba(255,209,102,1))}50%{filter:drop-shadow(0 0 30px rgba(255,183,0,1)) drop-shadow(0 0 14px rgba(255,107,157,.95))}}
+  @keyframes rankTwinkleSilver{0%,100%{opacity:.3;transform:scale(.6) rotate(0deg)}50%{opacity:1;transform:scale(1.3) rotate(25deg)}}
+  @keyframes rankTwinkleGold{0%,100%{opacity:.35;transform:scale(.55) rotate(0deg)}50%{opacity:1;transform:scale(1.6) rotate(40deg)}}
   .rankrays{transform-origin:60px 58px;animation:rankSpin 26s linear infinite}
   @keyframes rankFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
   @keyframes rankGlow{0%,100%{filter:drop-shadow(0 0 4px rgba(255,209,102,.7))}50%{filter:drop-shadow(0 0 16px rgba(255,107,157,.95))}}
@@ -252,23 +252,18 @@ function markAttendance(){
   return st;
 }
 // 계급 배지: 해골에서 금관까지. 맞히면 점수가 쌓이고, 기록은 이 기기에 남아 다시 와도 계급이 보인다.
-// 계급 흐름은 해골→망치→도끼→별→달→동관→은관→금관. 돌망치부터 별까지만 롤식 날개 방패 엠블럼, 달부터 금관은 엠블럼 없이 그림만 크게 보인다.
+// 계급 흐름은 해골→별→달→동관→은관→금관 6단계. 엠블럼 없이 그림만 크게 보인다.
 const RANKS=[
  {name:'해골',icon:'💀',need:0,c:['#f5f0e1','#b8ad94'],gem:'#e7dfc8',trim:'#57503f'},
- {name:'돌망치',icon:'🔨',need:100,c:['#b8bcc4','#666e7a'],gem:'#e5e7eb',trim:'#3f4652'},
- {name:'철망치',icon:'🔨',need:250,c:['#d7dee8','#5b6b7f'],gem:'#f8fafc',trim:'#334155'},
- {name:'청동도끼',icon:'🪓',need:500,c:['#e0a15c','#8a4b16'],gem:'#f6c177',trim:'#5f2f0b'},
- {name:'은도끼',icon:'🪓',need:800,c:['#f4f7fb','#93a7bd'],gem:'#ffffff',trim:'#64748b'},
- {name:'금도끼',icon:'🪓',need:1200,c:['#ffe27a','#c98a12'],gem:'#fff3b0',trim:'#8a5a00'},
- {name:'별',icon:'⭐',need:1700,c:['#fde68a','#d97706'],gem:'#fff7cc',trim:'#92400e'},
- {name:'달',icon:'🌙',need:2300,c:['#e0e7ff','#6366f1'],gem:'#fef9c3',trim:'#3730a3'},
- {name:'동관',icon:'👑',need:2600,c:['#f3c08a','#a85b1e'],gem:'#fde68a',trim:'#6b3410'},
- {name:'은관',icon:'👑',need:3200,c:['#f8fafc','#94a3b8'],gem:'#e0f2fe',trim:'#64748b'},
+ {name:'별',icon:'⭐',need:200,c:['#fde68a','#d97706'],gem:'#fff7cc',trim:'#92400e'},
+ {name:'달',icon:'🌙',need:600,c:['#e0e7ff','#6366f1'],gem:'#fef9c3',trim:'#3730a3'},
+ {name:'동관',icon:'👑',need:1200,c:['#f3c08a','#a85b1e'],gem:'#fde68a',trim:'#6b3410'},
+ {name:'은관',icon:'👑',need:2200,c:['#f8fafc','#94a3b8'],gem:'#e0f2fe',trim:'#64748b'},
  {name:'금관',icon:'👑',need:4000,c:['#fff3a6','#d99a16'],gem:'#ff6b9d',trim:'#92400e'}
 ];
 let rankBadgeSeq=0;
 function rankBadge(rank,size){
-  size=size||72;const i=Math.max(0,RANKS.indexOf(rank)),id='hinaRank'+i+'_'+size+'_'+(++rankBadgeSeq);
+  size=size||72;const i=Math.max(0,RANKS.indexOf(rank))+(rank.name==='해골'?0:5),id='hinaRank'+i+'_'+size+'_'+(++rankBadgeSeq);
   const stops='<stop offset="0" stop-color="'+rank.c[0]+'"/><stop offset=".55" stop-color="'+rank.c[1]+'"/><stop offset="1" stop-color="'+rank.c[0]+'"/>';
   let defs='';
   if(i>=1){ // 해골 다음 전부 롤식 엠블럼 3D 질감: 금속·방패 그라데이션 + 보석·구슬 방사 그라데이션
@@ -285,7 +280,7 @@ function rankBadge(rank,size){
     if(i===7)defs+='<mask id="'+id+'mm"><circle cx="56" cy="60" r="43" fill="#fff"/><circle cx="79" cy="47" r="37" fill="#000"/></mask>';
   }
   let back='';
-  if(i>=1&&i<=6){ // 롤식 날개 방패 엠블럼 (자체 디자인): 돌망치부터 별까지만, 달부터 금관은 엠블럼 없음
+  if(false){ // 엠블럼 없음: 해골부터 금관까지 그림만 크게 보인다
     const wing='<path d="M36 40 C22 30 12 19 7 6 C20 10 32 19 40 30Z"/><path d="M33 56 C19 50 9 41 4 28 C17 30 29 38 37 47Z"/><path d="M33 72 C21 70 11 64 5 53 C17 53 28 59 35 66Z"/>';
     back='<g fill="url(#'+id+'metal)" stroke="'+rank.trim+'" stroke-width="2.4" stroke-linejoin="round">'+wing+'<g transform="translate(120 0) scale(-1 1)">'+wing+'</g></g>'
       +'<path d="M60 6 L94 18 V56 C94 84 80 102 60 114 C40 102 26 84 26 56 V18Z" fill="url(#'+id+'shield)" stroke="'+rank.trim+'" stroke-width="3.2" stroke-linejoin="round"/>'
@@ -367,16 +362,18 @@ function rankBadge(rank,size){
       +'<path class="rankspark goldspark" style="animation-delay:.55s" d="M96 92 l2.6 7.5 7.5 2.6 -7.5 2.6 -2.6 7.5 -2.6-7.5 -7.5-2.6 7.5-2.6Z" fill="#ffe66d"/>'
       +'<path class="rankspark goldspark" style="animation-delay:.82s" d="M22 94 l2 5.8 5.8 2 -5.8 2 -2 5.8 -2-5.8 -5.8-2 5.8-2Z" fill="#ffffff"/>'
       +'<path class="rankspark goldspark" style="animation-delay:.42s" d="M60 2 l1.8 5.2 5.2 1.8 -5.2 1.8 -1.8 5.2 -1.8-5.2 -5.2-1.8 5.2-1.8Z" fill="#fff3a6"/>';
-  }else if(i===9){ // 은관: 반짝이 2개가 천천히 은은하게 빛난다
-    sparkles='<path class="rankspark silverspark" style="animation-delay:0s" d="M18 16 l2 6 6 2 -6 2 -2 6 -2-6 -6-2 6-2Z" fill="#f4faff"/>'
-      +'<path class="rankspark silverspark" style="animation-delay:1.6s" d="M102 88 l1.7 5 5 1.7 -5 1.7 -1.7 5 -1.7-5 -5-1.7 5-1.7Z" fill="#eaf6ff"/>';
+  }else if(i===9){ // 은관: 반짝이 4개가 번갈아 또렷하게 빛난다
+    sparkles='<path class="rankspark silverspark" style="animation-delay:0s" d="M16 14 l2.4 7 7 2.4 -7 2.4 -2.4 7 -2.4-7 -7-2.4 7-2.4Z" fill="#f4faff"/>'
+      +'<path class="rankspark silverspark" style="animation-delay:.4s" d="M104 20 l2 6 6 2 -6 2 -2 6 -2-6 -6-2 6-2Z" fill="#ffffff"/>'
+      +'<path class="rankspark silverspark" style="animation-delay:.8s" d="M98 90 l2.4 7 7 2.4 -7 2.4 -2.4 7 -2.4-7 -7-2.4 7-2.4Z" fill="#eaf6ff"/>'
+      +'<path class="rankspark silverspark" style="animation-delay:1.2s" d="M22 92 l1.8 5.4 5.4 1.8 -5.4 1.8 -1.8 5.4 -1.8-5.4 -5.4-1.8 5.4-1.8Z" fill="#ffffff"/>';
   }else if(i>=6&&i!==8){ // 동관(i=8)은 반짝이 없이 차분하게
     sparkles='<path d="M18 20 l2 6 6 2 -6 2 -2 6 -2-6 -6-2 6-2Z M102 86 l1.7 5 5 1.7 -5 1.7 -1.7 5 -1.7-5 -5-1.7 5-1.7Z" fill="#fff" opacity=".95"/>';
   }
   return '<span class="rankbadge'+(size>=70?' big':'')+(i===6?' star':i===7?' moon':i===8?' bronze':i===9?' silver':i===10?' gold':'')+'" role="img" aria-label="'+rank.name+' 계급 배지"><svg width="'+size+'" height="'+size+'" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1">'+stops+'</linearGradient>'+defs+'</defs>'
     +back
     +(i===0?'<circle cx="60" cy="60" r="46" fill="rgba(15,15,40,.18)" stroke="'+rank.trim+'" stroke-width="2" stroke-dasharray="3 5" opacity=".55"/>':'')
-    +(i>=1&&i<=6?'<g transform="translate(60 63) scale(.72) translate(-60 -60)">'+symbol+'</g>':symbol)+sparkles+'</svg></span>';
+    +symbol+sparkles+'</svg></span>';
 }
 // 현재 배지 + 옆 누르기 버튼. 전체 계급 목록은 평소 숨겨 두고 버튼을 눌렀을 때만 펼친다.
 function rankHead(cur){
