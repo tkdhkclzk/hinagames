@@ -135,8 +135,8 @@
       <button class="modebtn" id="clueBtn">🧩 설명 보고 맞히기<small>힌트 설명으로 답 찾기</small></button>
       <button class="modebtn" id="wrongBtn" style="grid-column:1/-1">⚔️ 틀린 문제 복습전</button>
     </div>
-    <h2 class="center" style="margin-top:24px;font-size:19px">주제 퀴즈</h2>
-    <p class="center" style="color:#cfc8ff;font-size:13px;margin-top:6px;line-height:1.6">오늘 퀴즈에서 7개 이상 맞히면<br>다음 주제가 하나씩 열려요.</p>
+    <h2 class="center" style="margin-top:24px;font-size:19px">카테고리별 상식퀴즈</h2>
+    <p class="center" style="color:#cfc8ff;font-size:13px;margin-top:6px;line-height:1.6">전체 266문제 · 카테고리마다 38문제<br>원하는 카테고리를 누르면 바로 10문제가 나와요!</p>
     <div class="topics" id="topics"></div>
     <div class="savecode" id="saveCodeBox">
       <h2>🔁 모바일·PC 계급 연동해서 이어가기</h2>
@@ -633,16 +633,14 @@ function badgeText(p){return '🏆 만점 배지 '+p.badges.perfect+'개 · ⭐ 
 function renderTopics(){
   const p=getProgress();
   const box=$('topics');box.innerHTML='';
+  const icons={'지리':'🌍','역사':'📜','과학':'🔬','생활':'🏠','스포츠':'⚽','영화·음악':'🎬','종합':'🧠'};
   TOPICS.forEach((cat,i)=>{
-    const open=i<p.unlocked;
+    const count=QUESTIONS.filter(q=>q[0]===cat).length;
     const b=document.createElement('button');
-    b.className='topic'+(open?'':' locked')+(i===p.unlocked?' next':'');
+    b.className='topic';
     const best=p.topicBest[cat];
-    b.innerHTML=(open?'':'🔒 ')+cat+' 퀴즈<small>'+
-      (open?(best!==undefined?'최고 기록 '+best+' / 10 · 10문제 풀기':'10문제 풀기')
-           :(i===p.unlocked?'오늘 퀴즈 7개 이상이면 오픈':'앞 주제부터 열려요'))+'</small>';
-    b.disabled=!open;
-    if(open)b.onclick=()=>start('topic',cat);
+    b.innerHTML=(icons[cat]||'❓')+' '+cat+' 퀴즈<small>'+count+'문제 중 10문제'+(best!==undefined?' · 최고 기록 '+best+' / 10':'')+'</small>';
+    b.onclick=()=>start('topic',cat);
     box.appendChild(b);
   });
 }
