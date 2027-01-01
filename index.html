@@ -594,7 +594,7 @@ function refreshHome(){
       try{
         if(navigator.share)await navigator.share({title:'히나게임즈 상식퀴즈',text:'상식퀴즈 풀고 왕관 계급 올려봐! 👑',url});
         else{await navigator.clipboard.writeText(url);alert('링크를 복사했어요! 친구에게 붙여넣어 보내주세요 💌');}
-      }catch(e){return;}
+      }catch(e){prompt('아래 링크를 복사해서 친구에게 보내주세요 💌',url);}
       const r=getRankData();const today=new Date().toDateString();
       if(r.shareDay!==today){r.shareDay=today;r.points=(r.points||0)+20;saveJSON('hinaquiz_rank',r);refreshHome();alert('💌 공유 포인트 +20점 받았어요!');}
       else alert('오늘 공유 포인트는 이미 받았어요. 내일 또 와주세요!');
