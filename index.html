@@ -627,7 +627,7 @@ function attendanceCalendarHTML(st){
     const done=dates.has(k),isToday=k===today;
     const base='border-radius:10px;padding:5px 0;font-size:14px;font-weight:800;min-height:48px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;';
     if(isToday&&!done)cells+='<button type="button" onclick="claimAttendance()" title="오늘 날짜를 눌러 출석하기" style="'+base+'background:#db2777;color:#fff;border:2px solid #f9a8d4;cursor:pointer;width:100%">'+d+'</button>';
-    else if(done)cells+='<div style="'+base+'background:#16a34a;color:#fff;position:relative'+(isToday?';outline:2px solid #86efac':'')+'"><span>'+d+'✓</span><span style="display:inline-block;margin-top:2px;padding:1px 4px;border:2px solid #dc2626;border-radius:999px;background:rgba(255,255,255,.92);color:#dc2626;font-size:9px;font-weight:900;letter-spacing:-.5px;transform:rotate(-8deg);box-shadow:0 0 0 1px rgba(220,38,38,.25)">출석완료</span></div>';
+    else if(done)cells+='<div style="'+base+'background:#16a34a;color:#fff;position:relative'+(isToday?';outline:2px solid #86efac':'')+'"><span>'+d+'✓</span></div>';
     else cells+='<div style="'+base+'background:rgba(255,255,255,.08);opacity:.75">'+d+'</div>';
   }
   return '<div style="margin:12px auto 4px;max-width:420px"><div style="font-weight:900;margin-bottom:6px">📅 '+y+'년 '+(m+1)+'월 출석달력 (포인트 30점)</div>'
