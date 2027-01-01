@@ -617,7 +617,7 @@ function attendanceCalendarHTML(st){
     else if(done)cells+='<div style="'+base+'background:#16a34a;color:#fff'+(isToday?';outline:2px solid #86efac':'')+'">'+d+'✓</div>';
     else cells+='<div style="'+base+'background:rgba(255,255,255,.08);opacity:.75">'+d+'</div>';
   }
-  return '<div style="margin:12px auto 4px;max-width:420px"><div style="font-weight:900;margin-bottom:6px">📅 '+y+'년 '+(m+1)+'월 출석 달력</div>'
+  return '<div style="margin:12px auto 4px;max-width:420px"><div style="font-weight:900;margin-bottom:6px">📅 '+y+'년 '+(m+1)+'월 출석달력 (포인트 30점)</div>'
     +'<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">'+cells+'</div>'
     +'<div style="font-size:12px;opacity:.85;margin-top:6px">'+(st.last===today?'오늘 출석 완료! 내일 또 와줘':'오늘 날짜 칸을 눌러 출석해줘! +30점')+'</div></div>';
 }
