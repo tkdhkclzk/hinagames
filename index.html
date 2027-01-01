@@ -87,12 +87,12 @@
   .rankladder figcaption small{display:block;font-size:8.5px;font-weight:700;opacity:.75;margin:0}
   @media(prefers-reduced-motion:reduce){.rankbadge.big,.rankbadge.top svg,.rankbadge.silver svg,.rankbadge.gold svg,.rankspark,.rankrays,.rankladderwrap.open{animation:none}}
   /* 저장 코드 이어하기: PC·모바일 오가며 계급·점수·출석·힌트권 이어가기 */
-  .savecode{margin:14px 0 4px;padding:14px;border:1.5px dashed rgba(255,209,102,.65);border-radius:16px;background:rgba(124,58,237,.18);text-align:center}
-  .savecode h2{font-size:17px;font-weight:950;margin-bottom:5px}
+  .savecode{margin:18px 0 0;padding:12px;border:1.5px dashed rgba(255,209,102,.65);border-radius:16px;background:rgba(124,58,237,.18);text-align:center}
+  .savecode h2{font-size:15.5px;font-weight:950;margin-bottom:2px;overflow-wrap:anywhere}
   .savecode p{font-size:13px;line-height:1.65;opacity:.9}
-  .savecode textarea{width:100%;min-height:72px;margin-top:10px;padding:10px;border:1.5px solid rgba(255,209,102,.55);border-radius:12px;background:rgba(255,255,255,.92);color:#17233b;font-size:12px;line-height:1.5;word-break:break-all;resize:vertical}
+  .savecode textarea{width:100%;min-height:44px;margin-top:8px;padding:10px;border:1.5px solid rgba(255,209,102,.55);border-radius:12px;background:rgba(255,255,255,.92);color:#17233b;font-size:12px;line-height:1.5;word-break:break-all;resize:vertical}
   .savecodebtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:9px}
-  .savecodebtns button{border:none;border-radius:12px;padding:12px 8px;font-size:14.5px;font-weight:900;cursor:pointer;background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;overflow-wrap:anywhere}
+  .savecodebtns button{border:none;border-radius:12px;padding:10px 8px;font-size:14px;font-weight:900;cursor:pointer;background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;overflow-wrap:anywhere}
   .savecodebtns button.secondary{background:rgba(255,255,255,.16);color:#fff}
   .savecodebtns button.wide{grid-column:1/-1;background:linear-gradient(90deg,#ffd166,#ff9f43);color:#2b1b4d}
   #saveCodeStatus{margin-top:8px;font-size:13px;font-weight:800;line-height:1.55;min-height:20px;color:#ffe9ad}
@@ -110,17 +110,6 @@
     <p class="center" style="margin-top:12px">연속 출석 <span class="streak" id="streakHome">0일</span></p>
     <p class="center" style="margin-top:6px" id="badgeHome">🏆 만점 배지 0개 · ⭐ 보너스 배지 0개</p>
     <div class="rankbox" id="rankBox"></div>
-    <div class="savecode" id="saveCodeBox">
-      <h2>🔁 PC·모바일 이어하기</h2>
-      <p>한쪽에서 <b>코드 보내기</b>를 누르고, 다른 기기에서 링크를 누르거나 코드를 붙여넣으면<br>계급·점수·연속 출석·힌트권이 그대로 이어져요.</p>
-      <textarea id="saveCodeText" placeholder="여기에 저장 코드를 붙여넣어 주세요" aria-label="저장 코드"></textarea>
-      <div class="savecodebtns">
-        <button type="button" id="saveCodeSendBtn">📤 내 코드 보내기</button>
-        <button type="button" class="secondary" id="saveCodeCopyBtn">📋 코드 복사</button>
-        <button type="button" class="wide" id="saveCodeImportBtn">✅ 붙여넣은 코드로 이어하기</button>
-      </div>
-      <div id="saveCodeStatus" aria-live="polite"></div>
-    </div>
     <button class="btn" id="startDaily">오늘의 퀴즈 시작</button>
     <button class="btn secondary" id="startPractice">지난 문제 연습 모드</button>
     <h2 class="center" style="margin-top:24px;font-size:19px">재미 모드</h2>
@@ -133,6 +122,16 @@
     <h2 class="center" style="margin-top:24px;font-size:19px">주제 퀴즈</h2>
     <p class="center" style="color:#cfc8ff;font-size:13px;margin-top:6px;line-height:1.6">오늘 퀴즈에서 7개 이상 맞히면<br>다음 주제가 하나씩 열려요.</p>
     <div class="topics" id="topics"></div>
+    <div class="savecode" id="saveCodeBox">
+      <h2>🔁 모바일·PC 계급 연동해서 이어가기</h2>
+      <textarea id="saveCodeText" placeholder="저장 코드 붙여넣기" aria-label="저장 코드"></textarea>
+      <div class="savecodebtns">
+        <button type="button" id="saveCodeSendBtn">📤 코드 보내기</button>
+        <button type="button" class="secondary" id="saveCodeCopyBtn">📋 코드 복사</button>
+        <button type="button" class="wide" id="saveCodeImportBtn">✅ 이어하기</button>
+      </div>
+      <div id="saveCodeStatus" aria-live="polite"></div>
+    </div>
   </section>
 
   <section class="card hidden" id="quiz">
@@ -163,7 +162,7 @@
 
   <div class="sponsor"><b>스폰서 슬롯</b>이 자리에 광고가 들어갈 예정이에요</div>
 </main>
-<footer>히나게임즈 · 히나퀴즈<br>기록은 이 기기에 저장돼요. 저장 코드로 다른 기기에서도 이어할 수 있어요. 회원가입 없이 바로 플레이!<br>© 2027 히나게임즈. 모든 콘텐츠의 무단 복제·배포를 금지합니다.</footer>
+<footer>히나게임즈 · 히나퀴즈<br>© 2027 히나게임즈. 모든 콘텐츠의 무단 복제·배포를 금지합니다.</footer>
 
 <script src="questions.js"></script>
 <script>
@@ -426,7 +425,7 @@ function refreshHome(){
     +'<small>'+rankLadder(rk.cur.name)+(st.last===todayKey()?'오늘 출석 완료! 내일도 이어가 보세요.':'')
     +((st.best||0)>1?' (최고 기록 '+st.best+'일)':'')
     +'<br>🎟️ 힌트권 <b>'+(st.hints||0)+'장</b> · 7일 개근마다 1장 (다음 보상까지 '+daysToReward+'일)'
-    +'<br>💾 계급·점수는 이 기기에 저장돼요. 아래 저장 코드로 PC·모바일을 오가며 이어할 수 있어요.</small>';
+    +'</small>';
   const battleBest=loadJSON('hinaquiz_battle_best_'+todayKey(),null);
   $('battleNote').textContent='오늘의 문제 10개 · 문제당 6초 · 친구와 같은 문제'+(battleBest===null?'':' · 오늘 최고 '+battleBest+' / 10');
   const wrongCount=getWrong().length;
