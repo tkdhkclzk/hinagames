@@ -1144,28 +1144,54 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
   var btn=document.getElementById('pwaInstallBtn');
   var sub=document.getElementById('pwaInstallSub');
   var deferred=null;
+  var installing=false;
+  var ua=navigator.userAgent||'';
+  var isIOS=/iPhone|iPad|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  var isSafari=/Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
   function show(){ banner.style.display='block'; }
-  document.getElementById('pwaInstallClose').addEventListener('click',function(){
+  function install(){
+    if(!deferred || installing) return;
+    installing=true;
+    var promptEvent=deferred;
+    deferred=null;
+    banner.style.cursor='';
+    try{ promptEvent.prompt(); }catch(e){ installing=false; return; }
+    promptEvent.userChoice.then(function(c){
+      installing=false; banner.style.display='none';
+      if(c.outcome!=='accepted'){
+        try{ localStorage.setItem(KEY, String(Date.now()+7*24*60*60*1000)); }catch(e){}
+      }
+    }).catch(function(){ installing=false; });
+  }
+  document.getElementById('pwaInstallClose').addEventListener('click',function(e){
+    e.stopPropagation();
     banner.style.display='none';
     try{ localStorage.setItem(KEY, String(Date.now()+7*24*60*60*1000)); }catch(e){}
   });
   window.addEventListener('beforeinstallprompt',function(e){
-    e.preventDefault(); deferred=e; btn.style.display='block'; show();
+    e.preventDefault(); deferred=e; btn.style.display='block';
+    banner.style.cursor='pointer';
+    banner.setAttribute('role','button');
+    banner.setAttribute('aria-label','앱처럼 설치하기');
+    sub.innerHTML='홈 화면에 깔면 아이콘 눌러 바로 열려요. 계급·포인트 그대로예요! <b>이 배너를 누르면 바로 설치 창이 떠요!</b>';
+    show();
   });
-  btn.addEventListener('click',function(){
-    if(!deferred) return;
-    deferred.prompt();
-    deferred.userChoice.then(function(c){
-      deferred=null; banner.style.display='none';
-      if(c.outcome!=='accepted'){
-        try{ localStorage.setItem(KEY, String(Date.now()+7*24*60*60*1000)); }catch(e){}
-      }
-    });
+  btn.addEventListener('click',function(e){
+    e.stopPropagation();
+    install();
+  });
+  banner.addEventListener('click',function(e){
+    if(e.target && e.target.id==='pwaInstallClose') return;
+    if(deferred){ install(); return; }
+    if(isIOS && isSafari){
+      sub.style.background='#fff3cd';
+      sub.style.borderRadius='10px';
+      sub.style.padding='8px 10px';
+      sub.style.fontWeight='900';
+      setTimeout(function(){ sub.style.background=''; },1600);
+    }
   });
   window.addEventListener('appinstalled',function(){ banner.style.display='none'; });
-  var ua=navigator.userAgent||'';
-  var isIOS=/iPhone|iPad|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-  var isSafari=/Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
   if(isIOS && isSafari){
     sub.innerHTML='아래 <b>공유 버튼(⬆️)</b>을 누르고 <b>“홈 화면에 추가”</b>를 선택하면 앱처럼 깔려요!';
     show();
