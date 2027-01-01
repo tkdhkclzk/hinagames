@@ -124,6 +124,41 @@
   .savecodebtns button.secondary{background:rgba(255,255,255,.16);color:#fff}
   .savecodebtns button.wide{grid-column:1/-1;background:linear-gradient(90deg,#ffd166,#ff9f43);color:#2b1b4d}
   #saveCodeStatus{margin-top:8px;font-size:13px;font-weight:800;line-height:1.55;min-height:20px;color:#ffe9ad}
+  /* PC 넓은 화면: 전체를 크게 (모바일은 그대로) */
+  @media(min-width:900px){
+    body{padding:36px 24px 56px}
+    .brand{font-size:15px;letter-spacing:5px}
+    h1{font-size:56px}
+    .sub{font-size:17px}
+    main{max-width:860px;margin-top:28px}
+    .card{padding:36px 40px;border-radius:28px;margin-bottom:22px}
+    .meta{font-size:15px}
+    .cat{font-size:14px;padding:6px 14px}
+    .q{font-size:30px;margin-bottom:28px}
+    .choices{gap:14px}
+    .choice{font-size:20px;padding:20px 22px;border-radius:18px}
+    .explain{font-size:17px;padding:18px}
+    .btn{font-size:21px;padding:20px;border-radius:18px;margin-top:20px}
+    .big{font-size:76px}
+    .grid{font-size:40px}
+    .notice{font-size:17px;padding:18px}
+    .topics{grid-template-columns:repeat(3,1fr);gap:14px}
+    .topic{font-size:20px;padding:22px 14px;border-radius:18px}
+    .topic small{font-size:14px}
+    .fungrid{gap:14px}
+    .modebtn{font-size:19px;padding:20px 12px;border-radius:18px}
+    .modebtn small{font-size:14px}
+    .hintbtn,.speakbtn{font-size:16px;padding:11px 18px}
+    .rankbox{padding:20px}
+    .rankbox small{font-size:15px}
+    .levelgauge{max-width:560px}
+    .savecode{padding:20px}
+    .savecode h2{font-size:19px}
+    .savecode p{font-size:15px}
+    .savecodebtns button{font-size:16px;padding:14px 10px}
+    .sponsor{font-size:15px;padding:28px}
+    footer{font-size:14px}
+  }
 </style>
 </head>
 <body>
