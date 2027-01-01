@@ -1232,22 +1232,35 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
     sub.innerHTML='홈 화면에 깔면 아이콘 눌러 바로 열려요. 계급·포인트 그대로예요! <b>이 배너를 누르면 바로 설치 창이 떠요!</b>';
     show();
   });
+  var sharing=false;
+  function iosInstall(){
+    if(sharing) return;
+    if(!navigator.share){ showIosGuide(); return; }
+    sharing=true;
+    sub.innerHTML='공유 창에서 <b>“홈 화면에 추가”</b>를 눌러줘!';
+    try{
+      var p=navigator.share({title:document.title,url:location.href});
+      if(p && p.then){
+        p.then(function(){ sharing=false; }).catch(function(){ sharing=false; showIosGuide(); });
+      }else{ sharing=false; }
+    }catch(e){ sharing=false; showIosGuide(); }
+  }
   btn.addEventListener('click',function(e){
     e.stopPropagation();
     if(deferred){ install(); return; }
-    if(isIOS && isSafari){ showIosGuide(); }
+    if(isIOS && isSafari){ iosInstall(); }
   });
   banner.addEventListener('click',function(e){
     if(e.target && e.target.id==='pwaInstallClose') return;
     if(deferred){ install(); return; }
-    if(isIOS && isSafari){ showIosGuide(); }
+    if(isIOS && isSafari){ iosInstall(); }
   });
   window.addEventListener('appinstalled',function(){ banner.style.display='none'; });
   if(isIOS && isSafari){
     var title=document.getElementById('pwaInstallTitle');
-    if(title) title.textContent='📱 눌러서 설치 방법 보기';
-    sub.innerHTML='아이폰은 이 칸을 누르면 <b>설치 방법</b>이 크게 떠요!';
-    btn.textContent='📱 설치 방법 보기';
+    if(title) title.textContent='📱 눌러서 바로 설치하기';
+    sub.innerHTML='누르면 공유 창이 떠요. 거기서 <b>“홈 화면에 추가”</b>만 눌러줘!';
+    btn.textContent='📱 홈 화면에 추가하기';
     btn.style.display='block';
     banner.style.cursor='pointer';
     show();
