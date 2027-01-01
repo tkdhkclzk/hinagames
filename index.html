@@ -439,7 +439,7 @@ function rankBadge(rank,size){
 }
 // 현재 배지 + 옆 누르기 버튼. 전체 계급 목록은 평소 숨겨 두고 버튼을 눌렀을 때만 펼친다.
 function rankHead(cur){
-  return '<span class="rankhead">'+rankBadge(cur,104)
+  return '<span class="rankhead">'+rankBadge(cur,88)
     +'<button type="button" class="ranktoggle" aria-expanded="false" aria-controls="rankLadderWrap" onclick="toggleRankLadder(this)"><span>전체<br>계급</span><span class="ranktoggle-arrow">›</span></button></span>';
 }
 function toggleRankLadder(btn){
@@ -537,7 +537,7 @@ function rankingHTML(list){
   ];
   return list.map((x,i)=>{
     const rk=rankInfo(x.points);
-    const line='<span style="display:inline-block;width:52px">'+(i+1)+'위</span> <span style="display:inline-block;vertical-align:middle;transform:translateY(-10px)">'+rankBadge(rk.cur,38)+'</span> <b style="font-size:'+(i===0?'20px':'20px')+';font-weight:900">'+x.nick.replace(/[<>&"]/g,'')+'</b> · '+x.points.toLocaleString()+'점';
+    const line='<span style="display:inline-block;width:52px">'+(i+1)+'위</span> <span style="display:inline-block;vertical-align:middle;transform:translateY(-6px)">'+rankBadge(rk.cur,38)+'</span> <b style="font-size:'+(i===0?'20px':'20px')+';font-weight:900">'+x.nick.replace(/[<>&"]/g,'')+'</b> · '+x.points.toLocaleString()+'점';
     return i<3?'<span style="'+rowStyles[i]+'">'+line+'</span>':line;
   }).join('<br>');
 }
