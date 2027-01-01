@@ -142,7 +142,6 @@
     <p class="center" style="margin-top:6px" id="badgeHome">🏆 만점 배지 0개 · ⭐ 보너스 배지 0개</p>
     <div class="rankbox" id="rankBox"></div>
     <button class="btn" id="startDaily">오늘의 퀴즈 시작</button>
-    <button type="button" onclick="document.getElementById('rankingBox').scrollIntoView({behavior:'smooth'})" style="width:100%;margin:10px 0 2px;background:linear-gradient(180deg,#f59e0b,#d97706);color:#fff;border:0;border-radius:14px;padding:13px 20px;font-weight:900;font-size:16px;cursor:pointer">🏆 랭킹 바로 보기 (닉네임 없이)</button>
     <button class="btn secondary" id="startPractice">지난 문제 연습 모드</button>
     <h2 class="center" style="margin-top:24px;font-size:19px">재미 모드</h2>
     <div class="fungrid">
@@ -711,7 +710,7 @@ function refreshHome(){
   const st=getAttendance(),rk=myRank();
   const daysToReward=((7-((st.count||0)%7))%7)||7;
   const friendRank=(()=>{try{const m=location.hash.match(/rank=([^&]+)/);return m?decodeURIComponent(m[1]):''}catch(e){return ''}})();
-  $('rankBox').innerHTML=rankHead(rk.cur)+'<span style="font-size:21px">내 계급 <b>'+rk.cur.name+'</b> · Lv.'+levelOf(rk.points)+' · '+rk.points+'점<span id="myRankPos"></span></span>'
+  $('rankBox').innerHTML=rankHead(rk.cur)+'<span style="font-size:21px">'+(lockedNick()?'<b>'+lockedNick().replace(/[<>&"]/g,'')+'</b> · ':'')+'내 계급 <b>'+rk.cur.name+'</b> · Lv.'+levelOf(rk.points)+' · '+rk.points+'점<span id="myRankPos"></span></span>'
     +levelGaugeHTML(rk.points)
     +'<small>'+(rk.next?('다음 계급 '+rankBadge(rk.next,30)+' '+rk.next.name+'까지 '+rk.toNext+'점 남았어요 (맞히면 +10점, 보너스 +20점)'):'최고 계급 금관이에요! 👑')
     +(friendRank?'<br>👀 도전한 친구 계급: <b>'+friendRank.replace(/[<>&"]/g,'')+'</b> — 이겨보세요!':'')+'</small>'
