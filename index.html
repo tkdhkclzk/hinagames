@@ -53,7 +53,7 @@
   .hintbtn:disabled{opacity:.45;cursor:not-allowed}
   .choice.hinted{opacity:.38;text-decoration:line-through}
 
-  /* 히나 자체 계급 배지: 망치·도끼·별·달·은관·금관으로 올라간다 (외부 게임 아이콘 복제 아님) */
+  /* 히나 자체 계급 배지: 해골·망치·도끼·별·달·은관·금관으로 올라간다 (외부 게임 아이콘 복제 아님) */
   .rankbadge{display:inline-block;vertical-align:middle;line-height:0}
   .rankbadge svg{display:block;overflow:visible}
   .rankbadge.big{animation:rankFloat 2.6s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(0,0,0,.28))}
@@ -227,10 +227,10 @@ function markAttendance(){
   st.justEarned=earned;
   return st;
 }
-// 계급 배지: 망치에서 금관까지. 맞히면 점수가 쌓이고, 기록은 이 기기에 남아 다시 와도 계급이 보인다.
-// 포트리스식 계급 흐름(망치→도끼→별→달→은관→금관)만 참고하고, 아이콘은 히나 자체 SVG 디자인이다.
+// 계급 배지: 해골에서 금관까지. 맞히면 점수가 쌓이고, 기록은 이 기기에 남아 다시 와도 계급이 보인다.
+// 포트리스식 계급 흐름(해골→망치→도끼→별→달→은관→금관)만 참고하고, 아이콘은 히나 자체 SVG 디자인이다.
 const RANKS=[
- {name:'나무망치',icon:'🔨',need:0,c:['#c89b6a','#7c4a21'],gem:'#e7c08a',trim:'#5b3413'},
+ {name:'해골',icon:'💀',need:0,c:['#f5f0e1','#b8ad94'],gem:'#e7dfc8',trim:'#57503f'},
  {name:'돌망치',icon:'🔨',need:100,c:['#b8bcc4','#666e7a'],gem:'#e5e7eb',trim:'#3f4652'},
  {name:'철망치',icon:'🔨',need:250,c:['#d7dee8','#5b6b7f'],gem:'#f8fafc',trim:'#334155'},
  {name:'청동도끼',icon:'🪓',need:500,c:['#e0a15c','#8a4b16'],gem:'#f6c177',trim:'#5f2f0b'},
@@ -248,7 +248,14 @@ function rankBadge(rank,size){
   let back='';
   if(i>=6){let rays='';for(let a=0;a<12;a++){const r=a*Math.PI/6,r1=40,r2=i===9?55:49;rays+='<line x1="'+(60+Math.cos(r)*r1).toFixed(1)+'" y1="'+(58+Math.sin(r)*r1).toFixed(1)+'" x2="'+(60+Math.cos(r)*r2).toFixed(1)+'" y2="'+(58+Math.sin(r)*r2).toFixed(1)+'" stroke="'+(i>=8?'#ffd166':rank.gem)+'" stroke-width="3" stroke-linecap="round" opacity=".6"/>'}back='<g class="rankrays">'+rays+'</g>'}
   let symbol='';
-  if(i<=2){ // 망치: 비스듬한 자루 + 머리
+  if(i===0){ // 해골: 처음 계급. 둥근 머리뼈 + 눈구멍 + 코 + 이빨 (자체 디자인)
+    symbol='<path d="M60 16 C38 16 26 32 26 52 C26 66 32 74 40 79 L40 94 C40 100 44 103 49 103 L71 103 C76 103 80 100 80 94 L80 79 C88 74 94 66 94 52 C94 32 82 16 60 16Z" fill="url(#'+id+')" stroke="'+rank.trim+'" stroke-width="3.2" stroke-linejoin="round"/>'
+      +'<ellipse cx="45" cy="55" rx="9" ry="11" fill="#2b2620"/><ellipse cx="75" cy="55" rx="9" ry="11" fill="#2b2620"/>'
+      +'<path d="M60 66 L54 78 L66 78Z" fill="#2b2620" stroke-linejoin="round"/>'
+      +'<path d="M47 88 V100 M56 89 V102 M65 89 V102 M74 88 V100" stroke="'+rank.trim+'" stroke-width="2.6" stroke-linecap="round"/>'
+      +'<path d="M36 34 C40 26 48 21 56 20" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" opacity=".65"/>'
+      +'<path d="M82 30 l5 7 M87 30 l-5 7" stroke="'+rank.trim+'" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>';
+  }else if(i<=2){ // 망치: 비스듬한 자루 + 머리
     symbol='<g transform="rotate(-28 60 60)"><rect x="55" y="38" width="10" height="52" rx="4" fill="#8a5a2b" stroke="'+rank.trim+'" stroke-width="2.4"/>'
       +'<path d="M34 24 H82 L88 34 L82 46 H34 L28 34Z" fill="url(#'+id+')" stroke="'+rank.trim+'" stroke-width="3" stroke-linejoin="round"/>'
       +'<path d="M38 28 H78" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".55"/></g>';
@@ -397,7 +404,8 @@ function refreshHome(){
     +((st.count||0)>0?('🔥 연속 출석 <b>'+st.count+'일</b>'):'🌱 오늘 퀴즈를 끝내면 연속 출석이 시작돼요!')
     +'<small>'+rankLadder(rk.cur.name)+(st.last===todayKey()?'오늘 출석 완료! 내일도 이어가 보세요.':'')
     +((st.best||0)>1?' (최고 기록 '+st.best+'일)':'')
-    +'<br>🎟️ 힌트권 <b>'+(st.hints||0)+'장</b> · 7일 개근마다 1장 (다음 보상까지 '+daysToReward+'일)</small>';
+    +'<br>🎟️ 힌트권 <b>'+(st.hints||0)+'장</b> · 7일 개근마다 1장 (다음 보상까지 '+daysToReward+'일)'
+    +'<br>💾 계급·점수는 이 기기·이 브라우저에만 저장돼요. 다른 기기나 다른 브라우저에서는 이어지지 않아요.</small>';
   const battleBest=loadJSON('hinaquiz_battle_best_'+todayKey(),null);
   $('battleNote').textContent='오늘의 문제 10개 · 문제당 6초 · 친구와 같은 문제'+(battleBest===null?'':' · 오늘 최고 '+battleBest+' / 10');
   const wrongCount=getWrong().length;
