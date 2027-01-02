@@ -72,18 +72,18 @@
   .rankbadge.big{animation:rankFloat 2.6s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(0,0,0,.28))}
   .rankbadge.top svg{animation:rankGlow 1.8s ease-in-out infinite}
   /* 반짝임 차등: 동관은 약하게, 은관은 더, 금관은 강하게, 3봉왕관은 제일 강하게 */
-  .rankbadge.bronze svg{animation:rankGlowBronze 3.4s ease-in-out infinite}
+  .rankbadge.bronze svg{animation:rankGlowBronze 3s ease-in-out infinite}
   .rankbadge.silver svg{animation:rankGlowSilver 1.7s ease-in-out infinite}
   .rankbadge.gold svg{animation:rankGlowGold .95s ease-in-out infinite}
   .rankbadge.topcrown svg{animation:rankGlowTop .8s ease-in-out infinite}
   /* 별·달·동관은 반짝임 없이 차분하게 */
   @keyframes rankGlowMoon{0%,100%{filter:drop-shadow(0 0 4px rgba(253,224,71,.55)) drop-shadow(0 0 8px rgba(99,102,241,.45))}50%{filter:drop-shadow(0 0 10px rgba(253,224,71,.9)) drop-shadow(0 0 16px rgba(99,102,241,.7))}}
   .rankspark{transform-box:fill-box;transform-origin:center}
-  .bronzespark{animation:rankTwinkleBronze 3.4s ease-in-out infinite}
+  .bronzespark{animation:rankTwinkleBronze 3s ease-in-out infinite;filter:drop-shadow(0 0 2px rgba(232,161,92,.55))}
   .silverspark{animation:rankTwinkleSilver 1.6s ease-in-out infinite;filter:drop-shadow(0 0 4px rgba(186,220,255,.95))}
   .goldspark{animation:rankTwinkleGold .8s ease-in-out infinite;filter:drop-shadow(0 0 7px rgba(255,215,64,1))}
-  @keyframes rankGlowBronze{0%,100%{filter:drop-shadow(0 0 2px rgba(243,192,138,.35))}50%{filter:drop-shadow(0 0 6px rgba(232,161,92,.55))}}
-  @keyframes rankTwinkleBronze{0%,100%{opacity:.12;transform:scale(.6) rotate(0deg)}50%{opacity:.5;transform:scale(.95) rotate(15deg)}}
+  @keyframes rankGlowBronze{0%,100%{filter:drop-shadow(0 0 1px rgba(243,192,138,.25))}50%{filter:drop-shadow(0 0 7px rgba(232,161,92,.65))}}
+  @keyframes rankTwinkleBronze{0%,100%{opacity:.1;transform:scale(.6) rotate(0deg)}50%{opacity:.65;transform:scale(1) rotate(18deg)}}
   @keyframes rankGlowSilver{0%,100%{filter:drop-shadow(0 0 6px rgba(203,225,255,.7))}50%{filter:drop-shadow(0 0 16px rgba(186,220,255,1)) drop-shadow(0 0 7px rgba(255,255,255,.9))}}
   @keyframes rankGlowTop{0%,100%{filter:drop-shadow(0 0 14px rgba(255,209,102,1)) drop-shadow(0 0 8px rgba(255,107,157,.8))}50%{filter:drop-shadow(0 0 36px rgba(255,183,0,1)) drop-shadow(0 0 18px rgba(255,107,157,1))}}
   @keyframes rankGlowGold{0%,100%{filter:drop-shadow(0 0 11px rgba(255,209,102,1))}50%{filter:drop-shadow(0 0 30px rgba(255,183,0,1)) drop-shadow(0 0 14px rgba(255,107,157,.95))}}
@@ -125,7 +125,7 @@
   .savecodebtns button.wide{grid-column:1/-1;background:linear-gradient(90deg,#ffd166,#ff9f43);color:#2b1b4d}
   #saveCodeStatus{margin-top:8px;font-size:13px;font-weight:800;line-height:1.55;min-height:20px;color:#ffe9ad}
 
-  /* 댓글: 닉네임 + 별 계급(200점) 이상만 작성 가능 */
+  /* 댓글: 닉네임 등록자만 작성 가능 (계급 상관없음), 대댓글·욕설 차단 */
   .commentbox{text-align:left}
   .commentbox h2{text-align:center}
   .comment-gate{font-size:13.5px;line-height:1.65;opacity:.92;text-align:center;margin:4px 0 2px}
@@ -144,6 +144,10 @@
   .comment-date{font-size:12px;opacity:.7;font-weight:600;margin-left:6px}
   .comment-text{font-size:15px;line-height:1.6;white-space:pre-wrap;word-break:break-word;margin-top:2px}
   .comment-empty{font-size:14px;line-height:1.65;opacity:.85;text-align:center;padding:12px 0 4px}
+  .comment-reply{margin-left:38px;background:rgba(124,58,237,.06);border-radius:10px;padding-left:8px;padding-right:8px}
+  .comment-reply-btn{margin-top:6px;background:transparent;border:1px solid rgba(124,58,237,.5);border-radius:999px;padding:5px 12px;font-weight:800;font-size:12.5px;cursor:pointer;color:inherit}
+  .comment-reply-form{margin:6px 0 6px 38px}
+  .comment-rank{font-size:12px;font-weight:900;opacity:.85;margin-left:6px}
   .comment-refresh{display:block;margin:8px auto 0;background:transparent;color:inherit;border:1px solid rgba(124,58,237,.5);border-radius:10px;padding:7px 14px;font-weight:800;font-size:13px;cursor:pointer}
   /* PC 넓은 화면: 전체를 크게 (모바일은 그대로) */
   @media(min-width:900px){
@@ -648,7 +652,7 @@ async function loadRanking(){
     if(prevNick)loadPrevSeasonRecord(prevNick);
   }catch(e){$('rankList').textContent='랭킹을 불러오지 못했어요. 잠시 뒤 다시 봐주세요.';}
 }
-/* ===== 댓글 (닉네임 + 별 계급 200점 이상, 욕설·비속어 필터) ===== */
+/* ===== 댓글 (닉네임 등록자만, 계급 상관없음, 대댓글, 욕설·비속어 필터) ===== */
 const COMMENT_APP='games';
 const COMMENT_COOLDOWN_KEY='hinaquiz_lastCommentAt';
 const COMMENT_BAD_WORDS=[
@@ -685,7 +689,6 @@ function commentGateState(){
   const nick=lockedNick();
   const points=getRankData().points||0;
   if(!nick)return {ok:false,msg:'닉네임을 먼저 정해야 댓글을 쓸 수 있어요! 위 출석 칸에서 닉네임을 정해 주세요.'};
-  if(points<200)return {ok:false,msg:'별 계급(200점)부터 댓글을 쓸 수 있어요! 지금은 '+points.toLocaleString()+'점이라 '+(200-points).toLocaleString()+'점만 더 모으면 돼요.'};
   return {ok:true,msg:nick+'님, 댓글을 남겨보세요! 욕설·비속어는 쓸 수 없어요.'};
 }
 let commentGateSig='';
@@ -706,6 +709,68 @@ function commentDateText(ts){
   const p=n=>String(n).padStart(2,'0');
   return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+p(d.getHours())+':'+p(d.getMinutes());
 }
+let openReplyId=null;
+function commentBadgeSize(points){return ({'3봉왕관':33,'금관':32,'은관':30,'동관':28,'달':26,'별':24,'해골':22}[rankInfo(points||0).cur.name]||26);}
+function renderCommentItem(c,isReply){
+    const item=document.createElement('div');
+    item.className='comment-item'+(isReply?' comment-reply':'');
+    const badge=document.createElement('span');
+    badge.className='comment-badge';
+    badge.innerHTML=rankBadge(rankInfo(c.points||0).cur,commentBadgeSize(c.points));
+    const main=document.createElement('div');
+    main.className='comment-main';
+    const head=document.createElement('div');
+    head.className='comment-head';
+    const nickEl=document.createElement('b');
+    nickEl.textContent=c.nick;
+    const rankEl=document.createElement('span');
+    rankEl.className='comment-rank';
+    rankEl.textContent=rankInfo(c.points||0).cur.name;
+    const dateEl=document.createElement('span');
+    dateEl.className='comment-date';
+    dateEl.textContent=commentDateText(c.ts);
+    head.appendChild(nickEl);
+    head.appendChild(rankEl);
+    head.appendChild(dateEl);
+    const textEl=document.createElement('div');
+    textEl.className='comment-text';
+    textEl.textContent=c.text;
+    main.appendChild(head);
+    main.appendChild(textEl);
+    if(!isReply){
+      const rb=document.createElement('button');
+      rb.type='button';rb.className='comment-reply-btn';rb.textContent='답글 달기';
+      rb.addEventListener('click',()=>{openReplyId=(openReplyId===c.id?null:c.id);loadComments();});
+      main.appendChild(rb);
+    }
+    item.appendChild(badge);
+    item.appendChild(main);
+    return item;
+}
+function renderReplyForm(parentId){
+    const wrap=document.createElement('div');
+    wrap.className='comment-reply-form';
+    const st=commentGateState();
+    if(!st.ok){
+      const gate=document.createElement('div');
+      gate.className='comment-gate';
+      gate.textContent='답글은 닉네임을 등록한 사람만 쓸 수 있어요. 위 출석 칸에서 닉네임을 정해 주세요.';
+      wrap.appendChild(gate);
+      return wrap;
+    }
+    const ta=document.createElement('textarea');
+    ta.className='comment-input';ta.maxLength=200;ta.placeholder='답글을 남겨보세요 (200자까지)';
+    const row=document.createElement('div');row.className='comment-row';
+    const count=document.createElement('span');count.className='comment-count';count.textContent='0 / 200자';
+    ta.addEventListener('input',()=>{count.textContent=ta.value.length+' / 200자';});
+    const btn=document.createElement('button');
+    btn.type='button';btn.className='comment-submit';btn.textContent='답글 등록';
+    btn.addEventListener('click',()=>submitComment(parentId,ta,btn));
+    row.appendChild(count);row.appendChild(btn);
+    wrap.appendChild(ta);wrap.appendChild(row);
+    setTimeout(()=>ta.focus(),0);
+    return wrap;
+}
 function renderComments(list){
   const box=$('commentList');
   if(!box)return;
@@ -717,31 +782,14 @@ function renderComments(list){
     box.appendChild(empty);
     return;
   }
-  list.forEach(c=>{
-    const item=document.createElement('div');
-    item.className='comment-item';
-    const badge=document.createElement('span');
-    badge.className='comment-badge';
-    badge.innerHTML=rankBadge(rankInfo(c.points||0).cur,38);
-    const main=document.createElement('div');
-    main.className='comment-main';
-    const head=document.createElement('div');
-    head.className='comment-head';
-    const nickEl=document.createElement('b');
-    nickEl.textContent=c.nick;
-    const dateEl=document.createElement('span');
-    dateEl.className='comment-date';
-    dateEl.textContent=commentDateText(c.ts);
-    head.appendChild(nickEl);
-    head.appendChild(dateEl);
-    const textEl=document.createElement('div');
-    textEl.className='comment-text';
-    textEl.textContent=c.text;
-    main.appendChild(head);
-    main.appendChild(textEl);
-    item.appendChild(badge);
-    item.appendChild(main);
-    box.appendChild(item);
+  const ids={};list.forEach(c=>{ids[c.id]=true;});
+  const tops=list.filter(c=>!c.parentId||!ids[c.parentId]);
+  const repliesByParent={};
+  list.forEach(c=>{if(c.parentId&&ids[c.parentId]){(repliesByParent[c.parentId]=repliesByParent[c.parentId]||[]).push(c);}});
+  tops.forEach(c=>{
+    box.appendChild(renderCommentItem(c,false));
+    if(openReplyId===c.id)box.appendChild(renderReplyForm(c.id));
+    (repliesByParent[c.id]||[]).forEach(r=>box.appendChild(renderCommentItem(r,true)));
   });
 }
 async function loadComments(){
@@ -754,6 +802,8 @@ async function loadComments(){
     const list=(data.documents||[]).map(d=>{
       const f=d.fields||{};
       return {
+        id:String(d.name||'').split('/').pop(),
+        parentId:(f.parentId||{}).stringValue||'',
         nick:(f.nick||{}).stringValue||'',
         text:(f.text||{}).stringValue||'',
         app:(f.app||{}).stringValue||'',
@@ -761,8 +811,8 @@ async function loadComments(){
         ts:Number((f.ts||{}).integerValue||0)
       };
     }).filter(c=>c.app===COMMENT_APP&&c.nick&&c.text&&!hasBadWord(c.text))
-      .sort((a,b)=>b.ts-a.ts)
-      .slice(0,30);
+      .sort((a,b)=>a.ts-b.ts)
+      .slice(-100);
     renderComments(list);
   }catch(e){
     box.textContent='';
@@ -773,13 +823,12 @@ async function loadComments(){
   }
 }
 let commentSending=false;
-async function submitComment(){
-  const input=$('commentText'),btn=$('commentSubmitBtn'),status=$('commentStatus');
+async function submitComment(parentId,replyInput,replyBtn){
+  const input=replyInput||$('commentText'),btn=replyBtn||$('commentSubmitBtn'),status=$('commentStatus');
   if(!input||commentSending)return;
   const nick=lockedNick();
   const points=getRankData().points||0;
   if(!nick){status.textContent='닉네임을 먼저 정해야 댓글을 쓸 수 있어요!';renderCommentGate();return;}
-  if(points<200){status.textContent='별 계급(200점)부터 댓글을 쓸 수 있어요!';renderCommentGate();return;}
   const text=(input.value||'').trim();
   if(!text){status.textContent='댓글 내용을 적어 주세요!';input.focus();return;}
   if(text.length>200){status.textContent='댓글은 200자까지 쓸 수 있어요!';return;}
@@ -799,12 +848,14 @@ async function submitComment(){
       points:{integerValue:String(points)},
       ts:{integerValue:String(Date.now())}
     }};
+    if(parentId)body.fields.parentId={stringValue:parentId};
     const r=await fetch(RANK_API+'/comments?key='+RANK_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     if(!r.ok)throw new Error('submit');
     try{localStorage.setItem(COMMENT_COOLDOWN_KEY,String(Date.now()))}catch(e){}
     input.value='';
     const count=$('commentCount');if(count)count.textContent='0 / 200자';
-    status.textContent='💬 댓글이 등록됐어요!';
+    status.textContent=parentId?'💬 답글이 등록됐어요!':'💬 댓글이 등록됐어요!';
+    openReplyId=null;
     await loadComments();
   }catch(e){
     status.textContent='댓글 등록에 실패했어요. 잠시 뒤 다시 써 주세요.';
@@ -819,7 +870,7 @@ function initComments(){
   if(!input||!btn||input.dataset.commentBound)return;
   input.dataset.commentBound='1';
   input.addEventListener('input',()=>{if(count)count.textContent=input.value.length+' / 200자';});
-  btn.addEventListener('click',submitComment);
+  btn.addEventListener('click',()=>submitComment());
   if(refresh)refresh.addEventListener('click',()=>{renderCommentGate();loadComments();});
   renderCommentGate();
   loadComments();
