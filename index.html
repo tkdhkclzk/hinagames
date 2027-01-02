@@ -1366,8 +1366,10 @@ function refreshHome(){
     +'<small>'+rankLadder(rk.cur.name)+'<span style="display:block;text-align:center;font-size:11px;opacity:.75;margin-top:2px">© 2027 히나게임즈 · 계급 배지 그림의 무단 복제·저장·재배포를 금지합니다</span>'+(st.last===todayKey()?'오늘 출석 완료! 내일도 이어가 보세요.':'')
     +((st.best||0)>1?' (최고 기록 '+st.best+'일)':'')
     +'<br>🎟️ 힌트권 <b>'+(st.hints||0)+'장</b> · 7일 개근마다 1장 (다음 보상까지 '+daysToReward+'일)'
-    +'<br>📅 '+seasonLabel()+' · 시즌은 2개월마다 새로 시작해요. 닉네임을 정해야 포인트를 받을 수 있어요! 닉네임을 정하고 출석하면 랭킹에 자동으로 올라가고, 포인트를 받을 때마다 자동 반영돼요! 오늘 점수는 내일 목록에 반영돼요.'
-    +'<br>퀴즈 포인트는 하루 최대 200점 · 출석 +30점 · 7일 개근 +100점'
+    +'<br>📅 '+seasonLabel()+' (2개월마다 새로 시작)'
+    +'<br>닉네임을 정하면 포인트·랭킹이 자동 반영돼요.'
+    +'<br>오늘 점수는 내일부터 보여요!'
+    +'<br>퀴즈 하루 최대 200점 · 출석 +30점 · 7일 개근 +100점'
     +((rk.points>=6000)?'<br>👑 황금 왕관 칭호 · 왕관 장식 '+Math.floor((rk.points-6000)/1000)+'개':'')
     +(((getRankData().honor||[]).length)?'<br>🏅 지난 시즌 명예: '+getRankData().honor.map(h=>h.season+' '+h.points+'점').join(' · '):'')
     +'</small>'
