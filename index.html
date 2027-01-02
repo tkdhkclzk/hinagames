@@ -969,7 +969,7 @@ function updateNickLock(){
   note.textContent=normNick(locked)==='히나게임즈'
     ?'👑 운영자 닉네임 고정 · 포인트 자동 반영돼요.'
     :locked?'내 닉네임: '+locked+' · 포인트는 랭킹에 자동 반영돼요.'
-    :'닉네임 없이도 바로 풀 수 있어요! 쌓인 포인트는 닉네임 정하면 바로 받아요'+((getRankData().pendingPoints||0)>0?' (지금 '+getRankData().pendingPoints+'점 쌓여 있어요!)':'')+' 한글·영어·숫자 2~12자, 시즌당 1개만 가능해요.';
+    :'닉네임 없이도 바로 풀 수 있어요! 포인트는 닉네임을 입력해야 받을 수 있어요'+((getRankData().pendingPoints||0)>0?' (지금 '+getRankData().pendingPoints+'점 쌓여 있어요!)':'')+' 한글·영어·숫자 2~12자, 시즌당 1개만 가능해요.';
 }
 function rankDocId(app,season,nick){return encodeURIComponent(app+'_'+season+'_'+nick)}
 async function fetchRankingDocs(){
@@ -1315,7 +1315,7 @@ async function joinRanking(nick,auto){
   if(!auto)alert(norm==='히나게임즈'?'👑 운영자는 순위와 별도로 상단에 고정 표시돼요!':'🏆 랭킹에 올렸어요! 오늘·이번 주 랭킹에 바로 반영돼요.');
 }
 function validateNick(nick){
-  if(!nick){alert('닉네임을 정하면 쌓인 포인트를 바로 받아요!');return false}
+  if(!nick){alert('닉네임을 입력해야 포인트를 받을 수 있어요!');return false}
   if(!/^[가-힣a-zA-Z0-9]{2,12}$/.test(nick)){alert('닉네임은 한글·영어·숫자 2~12자로 적어 주세요. 띄어쓰기와 특수문자는 안 돼요!');return false}
   const norm=normNick(nick),mine=normNick(lockedNick());
   if(mine&&mine!==norm){alert('닉네임은 시즌마다 한 사람당 1개만 만들 수 있어요! 이미 정한 닉네임으로 점수만 갱신해 주세요.');return false}
@@ -1379,8 +1379,7 @@ function addRankPoints(correct,isBonus){
   const today=todayKey();
   if(r.earnDay!==today){r.earnDay=today;r.dayEarned=0;}
   const gain=Math.min(correct?(isBonus?20:10):2,Math.max(0,200-(r.dayEarned||0)));
-  r.dayEarned=(r.dayEarned||0)+gain;
-  if(lockedNick())r.points=(r.points||0)+gain;else r.pendingPoints=(r.pendingPoints||0)+gain;
+  if(lockedNick()){r.dayEarned=(r.dayEarned||0)+gain;r.points=(r.points||0)+gain;}else if(gain>0&&!window.__nickGuideShown){window.__nickGuideShown=true;setTimeout(()=>alert('닉네임을 입력해야 포인트를 받을 수 있어요! 퀴즈는 풀 수 있지만 포인트는 쌓이지 않아요.'),50);}
   r.answered=(r.answered||0)+1;if(correct)r.correct=(r.correct||0)+1;
   saveJSON('hinaquiz_rank',r);
   if(gain>0&&lockedNick())autoSyncRanking();
@@ -1461,7 +1460,7 @@ function refreshHome(){
     +((st.count||0)>0?('🔥 연속 출석 <b>'+st.count+'일</b>'):'🌱 출석체크를 누르면 연속 출석이 시작돼요!')
     +(st.last===todayKey()?(lockedNick()?'<br><button type="button" class="hina3d-attend" disabled><span class="hina3d-spark hina3d-s1">✦</span><span class="hina3d-spark hina3d-s2">✦</span><span class="hina3d-spark hina3d-s3">✦</span><svg class="hina3d-crown" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="hinaRedCrownGames" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fca5a5"/><stop offset="1" stop-color="#dc2626"/></linearGradient></defs><path d="M8 44L5 20l14 10L32 10l13 20 14-10-3 24z" fill="url(#hinaRedCrownGames)" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round"/><rect x="8" y="44" width="48" height="9" rx="4" fill="#dc2626"/><circle cx="32" cy="34" r="6" fill="#ef4444" stroke="#7f1d1d" stroke-width="2"/><circle cx="17" cy="38" r="4" fill="#b91c1c"/><circle cx="47" cy="38" r="4" fill="#b91c1c"/></svg><span class="hina3d-txt">오늘 출석 완료! 내일 또 와줘</span></button>':'<br><button type="button" class="hina3d-attend" onclick="claimAttendance()"><span class="hina3d-spark hina3d-s1">✦</span><span class="hina3d-spark hina3d-s2">✦</span><span class="hina3d-spark hina3d-s3">✦</span><svg class="hina3d-crown" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="hinaRedCrownGames2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fca5a5"/><stop offset="1" stop-color="#dc2626"/></linearGradient></defs><path d="M8 44L5 20l14 10L32 10l13 20 14-10-3 24z" fill="url(#hinaRedCrownGames2)" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round"/><rect x="8" y="44" width="48" height="9" rx="4" fill="#dc2626"/><circle cx="32" cy="34" r="6" fill="#ef4444" stroke="#7f1d1d" stroke-width="2"/><circle cx="17" cy="38" r="4" fill="#b91c1c"/><circle cx="47" cy="38" r="4" fill="#b91c1c"/></svg><span class="hina3d-txt">닉네임 정하고 랭킹 자동 등록</span></button>')
       :'<br><button type="button" class="hina3d-attend" onclick="claimAttendance()"><span class="hina3d-spark hina3d-s1">✦</span><span class="hina3d-spark hina3d-s2">✦</span><span class="hina3d-spark hina3d-s3">✦</span><svg class="hina3d-crown" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="hinaRedCrownGames3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fca5a5"/><stop offset="1" stop-color="#dc2626"/></linearGradient></defs><path d="M8 44L5 20l14 10L32 10l13 20 14-10-3 24z" fill="url(#hinaRedCrownGames3)" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round"/><rect x="8" y="44" width="48" height="9" rx="4" fill="#dc2626"/><circle cx="32" cy="34" r="6" fill="#ef4444" stroke="#7f1d1d" stroke-width="2"/><circle cx="17" cy="38" r="4" fill="#b91c1c"/><circle cx="47" cy="38" r="4" fill="#b91c1c"/></svg><span class="hina3d-txt">출석체크하고 +30점 받기</span></button>')
-    +(!lockedNick()?'<br><input id="topNickText" type="text" maxlength="12" placeholder="닉네임 정하면 쌓인 포인트 바로 받아요 (한글·영어·숫자 2~12자)" oninput="previewPrevSeasonRecord(this.value)" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:0;margin-top:9px;font-size:15px;text-align:center"/>':'')
+    +(!lockedNick()?'<br><input id="topNickText" type="text" maxlength="12" placeholder="닉네임을 입력해야 포인트를 받을 수 있어요 (한글·영어·숫자 2~12자)" oninput="previewPrevSeasonRecord(this.value)" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:0;margin-top:9px;font-size:15px;text-align:center"/>':'')
     +attendanceCalendarHTML(st)
     +'<small><span style="display:block;text-align:center;font-size:11px;opacity:.75;margin-top:2px">© 2027 히나게임즈 · 계급 배지 그림의 무단 복제·저장·재배포를 금지합니다</span>'+(st.last===todayKey()?'오늘 출석 완료! 내일도 이어가 보세요.':'')
     +((st.best||0)>1?' (최고 기록 '+st.best+'일)':'')
@@ -1477,6 +1476,7 @@ function refreshHome(){
   if(shareBtnEl&&!shareBtnEl.dataset.bound){shareBtnEl.dataset.bound='1';
     const shareBtn=$('homeShareBtn');
     if(shareBtn)shareBtn.onclick=async()=>{
+      if(!lockedNick()){alert('닉네임을 입력해야 포인트를 받을 수 있어요!');const inp=$('topNickText');if(inp){inp.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>inp.focus(),350);}return}
       const r=getRankData();const today=new Date().toDateString();
       if(r.shareDay===today){alert('오늘 공유 포인트는 이미 받았어요. 내일 또 와주세요!');return}
       const url=location.href.split('#')[0];
@@ -1498,8 +1498,8 @@ function refreshHome(){
       document.removeEventListener('visibilitychange',shareVis);window.removeEventListener('blur',shareBlur);window.removeEventListener('pagehide',shareBlur);
       if(shareHiddenAt)shareHiddenMs+=Date.now()-shareHiddenAt;
       if(Date.now()-shareStart<1500||shareHiddenMs<1200){alert('공유가 완료되지 않았어요. 친구에게 실제로 공유를 완료하면 +20점을 받아요!');return;}
-      const r2=getRankData();r2.shareDay=today;if(lockedNick())r2.points=(r2.points||0)+20;else r2.pendingPoints=(r2.pendingPoints||0)+20;saveJSON('hinaquiz_rank',r2);refreshHome();autoSyncRanking();
-      alert(lockedNick()?'💌 공유 포인트 +20점 받았어요!':'💌 공유 완료! +20점이 쌓였어요. 닉네임 정하면 바로 받아요!');
+      const r2=getRankData();r2.shareDay=today;r2.points=(r2.points||0)+20;saveJSON('hinaquiz_rank',r2);refreshHome();autoSyncRanking();
+      alert('💌 공유 포인트 +20점 받았어요!');
     };
   }
   const battleBest=loadJSON('hinaquiz_battle_best_'+todayKey(),null);
@@ -2073,7 +2073,7 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
     marks.appendChild(m);
     if(found.size<targets.length){msg.textContent='✅ 맞았어요! '+best[1]+' 찾았어요! '+(targets.length-found.size)+'개 남았어요.';return;}
     var r2=getRankData(),today=todayKey();
-    if(!lockedNick()){if(r2.hiddenDay!==today){r2.hiddenDay=today;r2.pendingPoints=(r2.pendingPoints||0)+30;saveJSON('hinaquiz_rank',r2);}msg.textContent='🎉 축하해요! 다 찾았어요! +30점이 쌓였어요. 닉네임 정하면 바로 받아요! 새 그림이 바로 나와요!';nextTimer=setTimeout(newPic,2000);return;}
+    if(!lockedNick()){msg.textContent='🎉 축하해요! 다 찾았어요! 닉네임을 입력해야 포인트를 받을 수 있어요. 새 그림이 바로 나와요!';alert('닉네임을 입력해야 포인트를 받을 수 있어요!');nextTimer=setTimeout(newPic,2000);return;}
     if(r2.hiddenDay===today){msg.textContent='🎉 축하해요! 다 찾았어요! 오늘 +30점은 이미 받았어요. 새 그림이 바로 나와요!';nextTimer=setTimeout(newPic,2000);return;}
     r2.hiddenDay=today;r2.points=(r2.points||0)+30;saveJSON('hinaquiz_rank',r2);
     msg.textContent='🎉 축하해요! 다 찾았어요! +30점 받았어요! 새 그림이 바로 나와요!';nextTimer=setTimeout(newPic,2000);
