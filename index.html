@@ -1660,7 +1660,7 @@ function refreshHome(){
       }
       document.removeEventListener('visibilitychange',shareVis);window.removeEventListener('blur',shareBlur);window.removeEventListener('pagehide',shareBlur);
       if(shareHiddenAt)shareHiddenMs+=Date.now()-shareHiddenAt;
-      if(Date.now()-shareStart<1500||shareHiddenMs<1200){alert('공유가 완료되지 않았어요. 친구에게 실제로 공유를 완료하면 +20점을 받아요!');return;}
+      if(Date.now()-shareStart<500||(shareHiddenMs<1200&&!shareBlurred&&Date.now()-shareStart<3000)){alert('공유가 완료되지 않았어요. 친구에게 실제로 공유를 완료하면 +20점을 받아요!');return;}
       const r2=getRankData();r2.shareDay=today;r2.points=(r2.points||0)+20;saveJSON('hinaquiz_rank',r2);refreshHome();autoSyncRanking();
       alert('💌 공유 포인트 +20점 받았어요!');
     };
