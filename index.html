@@ -391,7 +391,7 @@ function flagSVG(code){
   if(document.getElementById('hina-rank1-flag-style'))return;
   var st=document.createElement('style');
   st.id='hina-rank1-flag-style';
-  st.textContent='.hina-rank1-flag{position:relative;margin:0 8px}'
+  st.textContent='.hina-rank1-flag{position:relative;margin:0}'
     +'.hina-rank1-flag>svg{position:relative;z-index:2;border-radius:3px;box-shadow:0 0 0 2px #ffe066,0 0 12px 3px rgba(255,200,40,.9)}'
     +'.hina-flag-petal{position:absolute;top:-22px;z-index:3;width:7px;height:10px;border-radius:80% 0 80% 0;pointer-events:none;opacity:0;animation:hinaFlagPetalFall var(--d,2.6s) linear infinite;animation-delay:var(--delay,0s)}'
     +'@keyframes hinaFlagPetalFall{0%{transform:translate(0,-6px) rotate(0deg);opacity:0}12%{opacity:1}45%{transform:translate(var(--sway,8px),24px) rotate(190deg);opacity:1}82%{opacity:1}100%{transform:translate(calc(var(--sway,8px) * -0.6),52px) rotate(380deg);opacity:0}}'
