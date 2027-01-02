@@ -175,6 +175,24 @@
   .comment-rank{font-size:12px;font-weight:900;opacity:.85;margin-left:6px}
   .seasonSep{display:none}
   .comment-refresh{display:block;margin:8px auto 0;background:transparent;color:inherit;border:1px solid rgba(124,58,237,.5);border-radius:10px;padding:7px 14px;font-weight:800;font-size:13px;cursor:pointer}
+
+.crown-like-btn{border:0;border-radius:999px;padding:6px 11px;font-weight:900;font-size:13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;background:#f5f3ff;color:#4c1d95;-webkit-tap-highlight-color:transparent}
+.crown-like-btn:active{transform:scale(.96)}
+.crown-like-btn .crown{position:relative;display:inline-flex;line-height:0}
+.crown-like-btn svg{width:26px;height:22px;overflow:visible}
+.crown-like-btn.tier50{background:linear-gradient(135deg,#f8fafc,#e2e8f0);color:#475569}
+.crown-like-btn.tier100{background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e}
+.crown-like-btn.tier1000{background:linear-gradient(135deg,#eff6ff,#bfdbfe);color:#1e3a8a;box-shadow:0 0 16px rgba(96,165,250,.75)}
+.crown-like-btn.liked{outline:2px solid currentColor;outline-offset:1px}
+.crown-like-btn .spark{position:absolute;pointer-events:none;animation:crownLikeTw .8s ease-in-out infinite alternate;line-height:1}
+.crown-like-btn .s1{right:-3px;top:-6px;font-size:12px}
+.crown-like-btn .s2{left:-4px;top:1px;font-size:10px;animation-delay:.2s}
+.crown-like-btn .s3{right:7px;top:-10px;font-size:11px;animation-delay:.4s}
+.crown-like-btn .s4{left:7px;top:-9px;font-size:12px;animation-delay:.1s}
+.crown-like-btn .s5{right:-5px;top:5px;font-size:10px;animation-delay:.3s}
+@keyframes crownLikeTw{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1.3)}}
+.comment-like-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+
   /* PC 넓은 화면: 전체를 크게 (모바일은 그대로) */
   @media(min-width:900px){
     body{padding:36px 24px 56px}
@@ -1114,6 +1132,60 @@ function commentDateText(ts){
 }
 let openReplyId=null;
 function commentBadgeSize(points){return ({'3봉왕관':33,'금관':32,'은관':30,'동관':29,'달':28,'별':27,'해골':38}[rankInfo(points||0).cur.name]||38);}
+
+let crownLikeSeq=0;
+function crownLikeTier(n){return n>=1000?1000:n>=100?100:n>=50?50:0;}
+function crownLikeSvg(n){
+  const t=crownLikeTier(n),id='crownLike'+(++crownLikeSeq);
+  const c=t===1000?['#bfdbfe','#3b82f6','#1d4ed8','#eff6ff','#60a5fa']:t===100?['#fde68a','#f59e0b','#92400e','#ef4444','#b45309']:t===50?['#f8fafc','#94a3b8','#64748b','#e5e7eb','#64748b']:['#c4b5fd','#7c3aed','#4c1d95','#a78bfa','#7c3aed'];
+  const sparkColor=t===1000?'#1d4ed8':t===100?'#92400e':'#64748b';
+  const sparks=t===1000?'<span class="spark s1" style="color:'+sparkColor+'">✦</span><span class="spark s2" style="color:'+sparkColor+'">✦</span><span class="spark s3" style="color:'+sparkColor+'">✦</span><span class="spark s4" style="color:'+sparkColor+'">✦</span><span class="spark s5" style="color:'+sparkColor+'">✦</span>':t===100?'<span class="spark s1" style="color:'+sparkColor+'">✦</span><span class="spark s2" style="color:'+sparkColor+'">✦</span><span class="spark s3" style="color:'+sparkColor+'">✦</span>':t===50?'<span class="spark s1" style="color:'+sparkColor+'">✦</span>':'';
+  return '<span class="crown">'+sparks+'<svg viewBox="0 0 64 48" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs><path d="M8 38 L5 15 Q6 10 11 13 L22 22 L30 8 Q32 5 34 8 L42 22 L53 13 Q58 10 59 15 L56 38 Z" fill="url(#'+id+')" stroke="'+c[2]+'" stroke-width="3" stroke-linejoin="round"/><rect x="8" y="38" width="48" height="7" rx="3.5" fill="'+c[2]+'"/><circle cx="32" cy="29" r="5" fill="'+c[3]+'"/><circle cx="18" cy="32" r="3.5" fill="'+c[4]+'"/><circle cx="46" cy="32" r="3.5" fill="'+c[4]+'"/></svg></span>';
+}
+function crownLikeClass(n,liked){const t=crownLikeTier(n);return 'crown-like-btn'+(t?' tier'+t:'')+(liked?' liked':'');}
+
+let commentLikes={},myCommentLikes={},commentLikeBusy={};
+function makeCrownLikeButton(c){
+  const n=commentLikes[c.id]||0,liked=!!myCommentLikes[c.id];
+  const b=document.createElement('button');
+  b.type='button';b.className=crownLikeClass(n,liked);b.setAttribute('aria-pressed',String(liked));b.setAttribute('aria-label','왕관 좋아요 '+n+'개');
+  b.innerHTML=crownLikeSvg(n)+'<span>왕관 '+n+'</span>';
+  b.addEventListener('click',()=>toggleCommentLike(c.id));
+  return b;
+}
+async function toggleCommentLike(commentId){
+  if(commentLikeBusy[commentId])return;
+  const nick=lockedNick(),status=$('commentStatus');
+  if(!nick){if(status)status.textContent='닉네임을 등록해야 왕관 좋아요를 누를 수 있어요!';renderCommentGate();return;}
+  commentLikeBusy[commentId]=true;
+  const next=!myCommentLikes[commentId];
+  const id=COMMENT_APP+'_comment_like_'+commentId+'_'+normNick(nick);
+  try{
+    const body={fields:{nick:{stringValue:nick},points:{integerValue:next?'1':'0'},app:{stringValue:COMMENT_APP+'-comment-like'},commentId:{stringValue:commentId},ts:{integerValue:String(Date.now())}}};
+    const r=await fetch(RANK_API+'/rankings/'+encodeURIComponent(id)+'?key='+RANK_KEY,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok)throw new Error('like');
+    await loadComments();
+  }catch(e){if(status)status.textContent='좋아요 처리에 실패했어요. 잠시 뒤 다시 눌러 주세요!';}
+  commentLikeBusy[commentId]=false;
+}
+async function loadCommentLikes(){
+  commentLikes={};myCommentLikes={};
+  const nick=lockedNick();
+  try{
+    const r=await fetch(RANK_API+'/rankings?pageSize=1000&key='+RANK_KEY);
+    if(!r.ok)return;
+    const data=await r.json();
+    (data.documents||[]).forEach(d=>{
+      const f=d.fields||{};
+      if(((f.app||{}).stringValue||'')!==COMMENT_APP+'-comment-like')return;
+      if(Number((f.points||{}).integerValue||0)<=0)return;
+      const cid=(f.commentId||{}).stringValue||'';
+      if(!cid)return;
+      commentLikes[cid]=(commentLikes[cid]||0)+1;
+      if(nick&&normNick((f.nick||{}).stringValue||'')===normNick(nick))myCommentLikes[cid]=true;
+    });
+  }catch(e){}
+}
 function renderCommentItem(c,isReply){
     const item=document.createElement('div');
     item.className='comment-item'+(isReply?' comment-reply':'');
@@ -1140,12 +1212,16 @@ function renderCommentItem(c,isReply){
     textEl.textContent=c.text;
     main.appendChild(head);
     main.appendChild(textEl);
+    const actions=document.createElement('div');
+    actions.className='comment-like-actions';
+    actions.appendChild(makeCrownLikeButton(c));
     if(!isReply){
       const rb=document.createElement('button');
       rb.type='button';rb.className='comment-reply-btn';rb.textContent='답글 달기';
       rb.addEventListener('click',()=>{openReplyId=(openReplyId===c.id?null:c.id);loadComments();});
-      main.appendChild(rb);
+      actions.appendChild(rb);
     }
+    main.appendChild(actions);
     item.appendChild(badge);
     item.appendChild(main);
     return item;
@@ -1199,6 +1275,7 @@ async function loadComments(){
   const box=$('commentList');
   if(!box)return;
   try{
+    await loadCommentLikes();
     const r=await fetch(RANK_API+'/comments?pageSize=300&key='+RANK_KEY);
     if(!r.ok)throw new Error('fetch');
     const data=await r.json();
