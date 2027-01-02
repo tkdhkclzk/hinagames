@@ -1485,12 +1485,19 @@ function refreshHome(){
         catch(e){prompt('아래 링크를 복사해서 친구에게 보내주세요. 공유를 완료해야 +20점을 받아요 💌',url);}
         return;
       }
+      const shareStart=Date.now();let shareHiddenAt=0,shareHiddenMs=0,shareBlurred=false;
+      const shareVis=()=>{if(document.hidden)shareHiddenAt=Date.now();else if(shareHiddenAt){shareHiddenMs+=Date.now()-shareHiddenAt;shareHiddenAt=0;}};
+      const shareBlur=()=>{shareBlurred=true;};
+      document.addEventListener('visibilitychange',shareVis);window.addEventListener('blur',shareBlur);window.addEventListener('pagehide',shareBlur);
       try{await navigator.share({title:'히나게임즈 상식퀴즈',text:'상식퀴즈 풀고 왕관 계급 올려봐! 👑',url});}
-      catch(e){
+      catch(e){document.removeEventListener('visibilitychange',shareVis);window.removeEventListener('blur',shareBlur);window.removeEventListener('pagehide',shareBlur);
         if(e&&e.name==='AbortError')alert('공유가 취소됐어요. 공유를 완료하면 +20점을 받아요!');
         else alert('공유를 완료하지 못했어요. 공유를 완료하면 +20점을 받아요!');
         return;
       }
+      document.removeEventListener('visibilitychange',shareVis);window.removeEventListener('blur',shareBlur);window.removeEventListener('pagehide',shareBlur);
+      if(shareHiddenAt)shareHiddenMs+=Date.now()-shareHiddenAt;
+      if(Date.now()-shareStart<1500||shareHiddenMs<1200){alert('공유가 완료되지 않았어요. 친구에게 실제로 공유를 완료하면 +20점을 받아요!');return;}
       const r2=getRankData();r2.shareDay=today;if(lockedNick())r2.points=(r2.points||0)+20;else r2.pendingPoints=(r2.pendingPoints||0)+20;saveJSON('hinaquiz_rank',r2);refreshHome();autoSyncRanking();
       alert(lockedNick()?'💌 공유 포인트 +20점 받았어요!':'💌 공유 완료! +20점이 쌓였어요. 닉네임 정하면 바로 받아요!');
     };
