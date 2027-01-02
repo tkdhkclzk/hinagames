@@ -1869,6 +1869,7 @@ function saveCodeClean(data){
 }
 function saveCodeCurrent(){
   const rank=getRankData(),st=getAttendance();
+  if(!rank.rankNick){const _ln=lockedNick();if(_ln){rank.rankNick=_ln;rank.rankNickSeason=rank.rankNickSeason||seasonKey();}}
   return saveCodeClean({rank,attendance:st});
 }
 function saveCodeChecksum(text){
@@ -1916,7 +1917,7 @@ function applySaveCode(parsed){
   if(!ok){saveCodeStatus('이어하기를 취소했어요. 지금 기록은 그대로예요.');return false}
   if(parsed.data.rank.rankNick&&normNick(parsed.data.rank.rankNick)!=='히나게임즈'&&hasHinaWord(parsed.data.rank.rankNick)){delete parsed.data.rank.rankNick;delete parsed.data.rank.rankNickSeason;try{localStorage.removeItem('hinaquiz_nick');localStorage.removeItem('hinaquiz_nick_season')}catch(e){}}
   saveJSON('hinaquiz_rank',parsed.data.rank);
-  if(parsed.data.rank.rankNick){try{localStorage.setItem('hinaquiz_nick',parsed.data.rank.rankNick);localStorage.setItem('hinaquiz_nick_season',parsed.data.rank.rankNickSeason||seasonKey())}catch(e){}}
+  if(parsed.data.rank.rankNick){if(!parsed.data.rank.rankNickSeason)parsed.data.rank.rankNickSeason=seasonKey();try{localStorage.setItem('hinaquiz_nick',parsed.data.rank.rankNick);localStorage.setItem('hinaquiz_nick_season',parsed.data.rank.rankNickSeason)}catch(e){}}
   saveJSON('hinaquiz_attendance',parsed.data.attendance);
   localStorage.setItem('hinaquiz_streak',String(parsed.data.attendance.count));
   localStorage.setItem('hinaquiz_last',parsed.data.attendance.last);
