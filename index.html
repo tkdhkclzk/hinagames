@@ -2319,11 +2319,11 @@ function isOp(){
 var statsHTML=null,statsLoading=false;
 function seasonKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()<6?'H1':'H2');}
 function loadStats(el){
-  if(statsHTML){el.innerHTML=statsHTML;return;}
+  if(statsHTML){if(el.innerHTML!==statsHTML)el.innerHTML=statsHTML;return;}
   if(statsLoading)return;statsLoading=true;
   var api='https://firestore.googleapis.com/v1/projects/hina-ranking/databases/(default)/documents';
   var key='AIzaSyAL348mUbrT1TNrZVcLP4BSYSrA0VOy0rE';
-  fetch(api+'/rankings?pageSize=300&key='+key).then(function(r){return r.json();}).then(function(data){
+  fetch(api+'/rankings?pageSize=300&key='+key,{signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(8000):undefined}).then(function(r){if(!r.ok)throw new Error('stats '+r.status);return r.json();}).then(function(data){
     var reg={},visits=0,ep1=0,ep2=0;
     (data.documents||[]).forEach(function(d){
       var f=d.fields||{},pv=Number(((f.points||{}).integerValue)||0);
@@ -2337,7 +2337,7 @@ function loadStats(el){
       }
     });
     statsHTML='👑 <b>작가 통계</b><br/>방문자수: <b>'+visits.toLocaleString()+'회</b><br/>닉네임 가입수: <b>'+Object.keys(reg).length.toLocaleString()+'명</b> (이번 시즌)<br/>1화 조회수: <b>'+ep1.toLocaleString()+'회</b><br/>2화 조회수: <b>'+ep2.toLocaleString()+'회</b>';
-    document.querySelectorAll('.hina-op-stats-body').forEach(function(x){x.innerHTML=statsHTML;});
+    statsLoading=false;document.querySelectorAll('.hina-op-stats-body').forEach(function(x){if(x.innerHTML!==statsHTML)x.innerHTML=statsHTML;});
   }).catch(function(){statsLoading=false;document.querySelectorAll('.hina-op-stats-body').forEach(function(x){x.textContent='통계를 불러오지 못했어. 잠시 뒤 다시 봐줘.';});});
 }
 function targets(){
