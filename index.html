@@ -165,6 +165,7 @@
   .comment-reply-btn{margin-top:6px;background:transparent;border:1px solid rgba(124,58,237,.5);border-radius:999px;padding:5px 12px;font-weight:800;font-size:12.5px;cursor:pointer;color:inherit}
   .comment-reply-form{margin:6px 0 6px 38px}
   .comment-rank{font-size:12px;font-weight:900;opacity:.85;margin-left:6px}
+  .seasonSep{display:none}
   .comment-refresh{display:block;margin:8px auto 0;background:transparent;color:inherit;border:1px solid rgba(124,58,237,.5);border-radius:10px;padding:7px 14px;font-weight:800;font-size:13px;cursor:pointer}
   /* PC 넓은 화면: 전체를 크게 (모바일은 그대로) */
   @media(min-width:900px){
@@ -209,6 +210,10 @@
     .rankladderwrap.open .rankladder figure.cur{transform:none}
     .rankladderwrap.open .rankladder figcaption{margin-top:0}
     .rankladderwrap.open .rankladder figcaption small{font-size:11.5px}
+    /* PC: 시즌·랭킹 안내를 한 줄로 */
+    .seasonLine{white-space:nowrap;font-size:13.5px}
+    .seasonLine .seasonBr{display:none}
+    .seasonLine .seasonSep{display:inline}
   }
   @media(min-width:900px) and (prefers-reduced-motion:reduce){.rankladderwrap.open{animation:none}}
 
@@ -474,23 +479,23 @@ window.HinaGlobal={isKorean:isKorean,lang:uiLang,country:country,flagSVG:flagSVG
 </header>
 <main>
   <section class="card" id="home">
-    <div class="savecode" id="rankingBox" style="margin-top:0;margin-bottom:18px">
-      <b>🏆 전세계랭킹 TOP 10</b>
-      <p>닉네임을 정해야 포인트를 받을 수 있어요! 닉네임을 정하고 출석하면 랭킹에 자동으로 올라가고, 포인트를 받을 때마다 자동 반영돼요!<br>랭킹은 매일 밤 12시에 갱신되고, 오늘 점수는 내일 목록에 반영돼요.</p>
-      <div class="games-operator"><span class="games-opspark" style="animation-delay:0s">✦</span> <svg width="34" height="34" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="htDiaBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#bdeaff"/><stop offset=".62" stop-color="#5cc8f5"/><stop offset=".85" stop-color="#dff6ff"/><stop offset="1" stop-color="#38a8dd"/></linearGradient><linearGradient id="htDiaBand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#8fdcff"/><stop offset="1" stop-color="#2b93c9"/></linearGradient><radialGradient id="htDiaOrb" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c9f1ff"/><stop offset="1" stop-color="#38a8dd"/></radialGradient></defs><g class="rankrays" fill="#bae6fd" opacity=".3"><path d="M60 6 L65 34 L55 34Z" transform="rotate(0 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(30 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(60 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(90 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(120 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(150 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(180 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(210 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(240 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(270 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(300 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(330 60 58)"/></g><ellipse cx="60" cy="109" rx="40" ry="6.5" fill="rgba(0,0,0,.35)"/><path d="M16 94 L11 24 L42 54 L60 10 L78 54 L109 24 L104 94Z" fill="url(#htDiaBody)" stroke="#eaf9ff" stroke-width="3.6" stroke-linejoin="round"/><path d="M11 24 L42 54 L34 94 L16 94Z" fill="#ffffff" opacity=".45"/><path d="M60 10 L42 54 L60 94Z" fill="#ffffff" opacity=".5"/><path d="M60 10 L78 54 L60 94Z" fill="#0369a1" opacity=".22"/><path d="M109 24 L104 94 L86 94 L78 54Z" fill="#0369a1" opacity=".28"/><path d="M25 66 L38 56 L36 88 L23 88Z" fill="#7dd3fc" stroke="#eaf9ff" stroke-width="2" stroke-linejoin="round" opacity=".85"/><path d="M95 66 L82 56 L84 88 L97 88Z" fill="#38bdf8" stroke="#eaf9ff" stroke-width="2" stroke-linejoin="round" opacity=".85"/><polygon points="11,8 18,18 11,28 4,18" fill="url(#htDiaOrb)" stroke="#ffffff" stroke-width="2.2"/><polygon points="109,8 116,18 109,28 102,18" fill="url(#htDiaOrb)" stroke="#ffffff" stroke-width="2.2"/><polygon points="60,-2 69,9 60,20 51,9" fill="url(#htDiaOrb)" stroke="#ffffff" stroke-width="2.4"/><path d="M51 9 H69 M60 -2 V20" stroke="#ffffff" stroke-width="1.3" opacity=".8"/><path d="M60 34 L76 58 L60 84 L44 58Z" fill="url(#htDiaOrb)" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/><path d="M44 58 H76 M60 34 V84 M44 58 L60 44 L76 58" stroke="#ffffff" stroke-width="1.5" fill="none" opacity=".75"/><circle cx="55" cy="49" r="3.2" fill="#ffffff"/><rect x="14" y="88" width="92" height="15" fill="url(#htDiaBand)" stroke="#eaf9ff" stroke-width="3.2"/><rect x="14" y="88" width="92" height="6" fill="#ffffff" opacity=".45"/><polygon points="34,90 38,95.5 34,101 30,95.5" fill="#ffffff"/><polygon points="60,89 65,95.5 60,102 55,95.5" fill="#ffffff"/><polygon points="86,90 90,95.5 86,101 82,95.5" fill="#ffffff"/><path class="rankspark goldspark" style="animation-delay:0s" d="M12 10 l3 8.6 8.6 3 -8.6 3 -3 8.6 -3-8.6 -8.6-3 8.6-3Z" fill="#ffffff"/><path class="rankspark goldspark" style="animation-delay:.16s" d="M108 12 l2.6 7.5 7.5 2.6 -7.5 2.6 -2.6 7.5 -2.6-7.5 -7.5-2.6 7.5-2.6Z" fill="#e0f7ff"/><path class="rankspark goldspark" style="animation-delay:.32s" d="M100 92 l3 8.6 8.6 3 -8.6 3 -3 8.6 -3-8.6 -8.6-3 8.6-3Z" fill="#ffffff"/><path class="rankspark goldspark" style="animation-delay:.48s" d="M18 94 l2.4 7 7 2.4 -7 2.4 -2.4 7 -2.4-7 -7-2.4 7-2.4Z" fill="#e0f7ff"/><path class="rankspark goldspark" style="animation-delay:.24s" d="M34 30 l1.8 5.2 5.2 1.8 -5.2 1.8 -1.8 5.2 -1.8-5.2 -5.2-1.8 5.2-1.8Z" fill="#ffffff"/><path class="rankspark goldspark" style="animation-delay:.4s" d="M86 30 l1.8 5.2 5.2 1.8 -5.2 1.8 -1.8 5.2 -1.8-5.2 -5.2-1.8 5.2-1.8Z" fill="#ffffff"/></svg> 운영자 · 히나게임즈 <span class="games-opspark" style="animation-delay:.24s">✦</span> <span class="games-opspark" style="animation-delay:.48s">✦</span></div>
-      <div id="rankList" style="line-height:1.9;font-weight:800;font-size:19px">랭킹을 불러오는 중이에요…</div>
-      <div style="margin-top:8px;text-align:center"><button type="button" id="rankMoreBtn" class="secondary" onclick="toggleRankMore()" style="display:none">🏆 랭킹 100위까지 보기</button></div>
-      <div class="savecode-btns" style="margin-top:8px">
-        <button type="button" id="homeShareBtn" class="secondary">💌 친구에게 공유 +20점</button>
-      </div>
-      <div id="nickNote" style="margin-top:8px;font-size:12px;opacity:.9;line-height:1.6"></div>
-    </div>
     <button class="btn" id="startDaily">오늘의 퀴즈 시작</button>
     <button class="btn secondary" id="startPractice">지난 문제 연습 모드</button>
     <p class="center" id="homeMsg" style="line-height:1.7">오늘의 퀴즈 10문제가 준비됐어요.<br><b>7개 이상 맞히면 다음 주제가 열려요!</b><br>100점이면 보너스 문제와 배지까지!</p>
     <p class="center" style="margin-top:12px">연속 출석 <span class="streak" id="streakHome">0일</span></p>
     <p class="center" style="margin-top:6px" id="badgeHome">🏆 만점 배지 0개 · ⭐ 보너스 배지 0개</p>
     <div class="rankbox" id="rankBox"></div>
+    <div class="savecode" id="rankingBox" style="margin-top:18px;margin-bottom:14px">
+      <h2 id="rankTitle">🏆 전세계랭킹 TOP 10</h2>
+      <div class="games-operator"><span class="games-opspark" style="animation-delay:0s">✦</span> <svg width="34" height="34" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="htDiaBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#bdeaff"/><stop offset=".62" stop-color="#5cc8f5"/><stop offset=".85" stop-color="#dff6ff"/><stop offset="1" stop-color="#38a8dd"/></linearGradient><linearGradient id="htDiaBand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#8fdcff"/><stop offset="1" stop-color="#2b93c9"/></linearGradient><radialGradient id="htDiaOrb" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c9f1ff"/><stop offset="1" stop-color="#38a8dd"/></radialGradient></defs><g class="rankrays" fill="#bae6fd" opacity=".3"><path d="M60 6 L65 34 L55 34Z" transform="rotate(0 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(30 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(60 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(90 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(120 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(150 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(180 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(210 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(240 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(270 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(300 60 58)"/><path d="M60 6 L65 34 L55 34Z" transform="rotate(330 60 58)"/></g><ellipse cx="60" cy="109" rx="40" ry="6.5" fill="rgba(0,0,0,.35)"/><path d="M16 94 L11 24 L42 54 L60 10 L78 54 L109 24 L104 94Z" fill="url(#htDiaBody)" stroke="#eaf9ff" stroke-width="3.6" stroke-linejoin="round"/><path d="M11 24 L42 54 L34 94 L16 94Z" fill="#ffffff" opacity=".45"/><path d="M60 10 L42 54 L60 94Z" fill="#ffffff" opacity=".5"/><path d="M60 10 L78 54 L60 94Z" fill="#0369a1" opacity=".22"/><path d="M109 24 L104 94 L86 94 L78 54Z" fill="#0369a1" opacity=".28"/><path d="M25 66 L38 56 L36 88 L23 88Z" fill="#7dd3fc" stroke="#eaf9ff" stroke-width="2" stroke-linejoin="round" opacity=".85"/><path d="M95 66 L82 56 L84 88 L97 88Z" fill="#38bdf8" stroke="#eaf9ff" stroke-width="2" stroke-linejoin="round" opacity=".85"/><polygon points="11,8 18,18 11,28 4,18" fill="url(#htDiaOrb)" stroke="#ffffff" stroke-width="2.2"/><polygon points="109,8 116,18 109,28 102,18" fill="url(#htDiaOrb)" stroke="#ffffff" stroke-width="2.2"/><polygon points="60,-2 69,9 60,20 51,9" fill="url(#htDiaOrb)" stroke="#ffffff" stroke-width="2.4"/><path d="M51 9 H69 M60 -2 V20" stroke="#ffffff" stroke-width="1.3" opacity=".8"/><path d="M60 34 L76 58 L60 84 L44 58Z" fill="url(#htDiaOrb)" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/><path d="M44 58 H76 M60 34 V84 M44 58 L60 44 L76 58" stroke="#ffffff" stroke-width="1.5" fill="none" opacity=".75"/><circle cx="55" cy="49" r="3.2" fill="#ffffff"/><rect x="14" y="88" width="92" height="15" fill="url(#htDiaBand)" stroke="#eaf9ff" stroke-width="3.2"/><rect x="14" y="88" width="92" height="6" fill="#ffffff" opacity=".45"/><polygon points="34,90 38,95.5 34,101 30,95.5" fill="#ffffff"/><polygon points="60,89 65,95.5 60,102 55,95.5" fill="#ffffff"/><polygon points="86,90 90,95.5 86,101 82,95.5" fill="#ffffff"/><path class="rankspark goldspark" style="animation-delay:0s" d="M12 10 l3 8.6 8.6 3 -8.6 3 -3 8.6 -3-8.6 -8.6-3 8.6-3Z" fill="#ffffff"/><path class="rankspark goldspark" style="animation-delay:.16s" d="M108 12 l2.6 7.5 7.5 2.6 -7.5 2.6 -2.6 7.5 -2.6-7.5 -7.5-2.6 7.5-2.6Z" fill="#e0f7ff"/><path class="rankspark goldspark" style="animation-delay:.32s" d="M100 92 l3 8.6 8.6 3 -8.6 3 -3 8.6 -3-8.6 -8.6-3 8.6-3Z" fill="#ffffff"/><path class="rankspark goldspark" style="animation-delay:.48s" d="M18 94 l2.4 7 7 2.4 -7 2.4 -2.4 7 -2.4-7 -7-2.4 7-2.4Z" fill="#e0f7ff"/><path class="rankspark goldspark" style="animation-delay:.24s" d="M34 30 l1.8 5.2 5.2 1.8 -5.2 1.8 -1.8 5.2 -1.8-5.2 -5.2-1.8 5.2-1.8Z" fill="#ffffff"/><path class="rankspark goldspark" style="animation-delay:.4s" d="M86 30 l1.8 5.2 5.2 1.8 -5.2 1.8 -1.8 5.2 -1.8-5.2 -5.2-1.8 5.2-1.8Z" fill="#ffffff"/></svg> 운영자 · 히나게임즈 <span class="games-opspark" style="animation-delay:.24s">✦</span> <span class="games-opspark" style="animation-delay:.48s">✦</span></div>
+      <div id="rankList" style="font-size:19px;font-weight:700;line-height:1.9;margin-top:8px">랭킹을 불러오는 중이에요…</div>
+      <div style="margin-top:8px;text-align:center"><button type="button" id="rankMoreBtn" class="secondary" onclick="toggleRankMore()" style="display:none">🏆 랭킹 100위까지 보기</button></div>
+    </div>
+    <div id="shareBox" style="text-align:center;margin:0 0 4px">
+      <div class="savecodebtns"><button type="button" id="homeShareBtn">💌 친구에게 공유 +20점</button></div>
+      <div id="nickNote" style="font-size:12.5px;line-height:1.6;margin-top:8px;opacity:.9">닉네임을 정하면 포인트를 받아요! 한글·영어·숫자 2~12자, 시즌당 1개만 가능해요.</div>
+      <div id="shareNote" style="font-size:12.5px;line-height:1.6;margin-top:4px;opacity:.9">닉네임 정하고 공유하면 하루 1번 +20점!</div>
+    </div>
     <h2 class="center" style="margin-top:24px;font-size:19px">재미 모드</h2>
     <div class="fungrid">
       <button class="modebtn daily" id="battleBtn">⚡ 오늘의 1분 상식 배틀<small id="battleNote">오늘의 문제 10개 · 문제당 6초 · 친구와 같은 문제</small></button>
@@ -892,9 +897,9 @@ function updateNickLock(){
   if(inp)inp.style.display=locked?'none':'';
   const note=$('nickNote');if(!note)return;
   note.textContent=normNick(locked)==='히나게임즈'
-    ?'운영자 닉네임은 시즌이 바뀌어도 고정돼요! 포인트를 받을 때마다 랭킹에 자동 반영돼요.'
-    :locked?'닉네임 "'+locked+'"으로 자동 반영 중이에요. 포인트를 받을 때마다 랭킹이 자동으로 갱신돼요!'
-    :'닉네임을 정해야 포인트를 받을 수 있어요! 위 출석 칸에서 정해 주세요. 한글·영어·숫자 2~12자, 띄어쓰기·특수문자는 안 돼요. 시즌마다 한 사람당 1개만 만들 수 있으니 신중히 정해 주세요!';
+    ?'👑 운영자 닉네임 고정 · 포인트 자동 반영돼요.'
+    :locked?'내 닉네임: '+locked+' · 포인트는 랭킹에 자동 반영돼요.'
+    :'닉네임을 정하면 포인트를 받아요! 한글·영어·숫자 2~12자, 시즌당 1개만 가능해요.';
 }
 function rankDocId(app,season,nick){return encodeURIComponent(app+'_'+season+'_'+nick)}
 async function fetchRankingDocs(){
@@ -1377,8 +1382,7 @@ function refreshHome(){
     +((st.best||0)>1?' (최고 기록 '+st.best+'일)':'')
     +'<br>🎟️ 힌트권 <b>'+(st.hints||0)+'장</b> · 퀴즈 하루 최대 200점'
     +'<br>출석 +30점 · 7일 개근 +100점·힌트권 1장 (다음 보상까지 '+daysToReward+'일)'
-    +'<br>🏆 <b>'+seasonLabel()+'</b> (2개월마다 새로 시작)'
-    +'<br>랭킹은 밤 12시 갱신<br>오늘 점수는 내일부터 보여요!'
+    +'<br><span class="seasonLine">🏆 <b>'+seasonLabel()+'</b> (2개월마다 새로 시작)<br class="seasonBr"><span class="seasonSep"> · </span>랭킹은 밤 12시 갱신<br class="seasonBr"><span class="seasonSep"> · </span>오늘 점수는 내일부터 보여요!</span>'
     +((rk.points>=6000)?'<br>👑 황금 왕관 칭호 · 왕관 장식 '+Math.floor((rk.points-6000)/1000)+'개':'')
     +(((getRankData().honor||[]).length)?'<br>🏅 지난 시즌 명예: '+getRankData().honor.map(h=>h.season+' '+h.points+'점').join(' · '):'')
     +'</small>';
