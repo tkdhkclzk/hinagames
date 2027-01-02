@@ -1649,7 +1649,7 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
 <script>
 // 숨은그림찾기: 재미모드 밑 버튼으로 전체 화면을 열고, 물건 5개를 찾으면 하루 1번 +30점 (닉네임 없으면 플레이만)
 (function(){
-  var ITEMS=[["🦉","부엉이",260,235],["🎠","그네",395,330],["🐌","달팽이",60,710],["🔍","돋보기",393,808],["💧","폭포",891,244],["🪁","연",603,163]]; // 그림 안에 하나만 있는 물건만 (나비·닭처럼 여러 개 있는 것은 제외)
+  var ITEMS=[["🦉","부엉이",260,235],["🌳🪑","그네",395,330],["🐌","달팽이",60,710],["🔍","돋보기",393,808],["🏔️💦","폭포",891,244],["🪁","연",603,163]]; // 그림 안에 하나만 있는 물건만 (나비·닭처럼 여러 개 있는 것은 제외)
   var targets=[],found=new Set(),downX=0,downY=0,bodyOverflow='',lastOpener=null,nextTimer=null;
   var box=document.getElementById('hiddenGameBox'),viewport=document.getElementById('hiddenGameViewport'),
       wrap=document.getElementById('hiddenGameWrap'),marks=document.getElementById('hiddenGameMarks'),
@@ -1677,7 +1677,7 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
     if(nextTimer){clearTimeout(nextTimer);nextTimer=null;}
     targets=ITEMS.slice().sort(function(){return Math.random()-.5}).slice(0,5);
     found=new Set();marks.innerHTML='';msg.textContent='';
-    text.innerHTML='찾아 보세요: <b>'+targets.map(function(o){return o[0]+' '+o[1]}).join(' · ')+'</b><br>다 찾으면 <b>+30점</b> (하루 1번)';
+    text.innerHTML='찾아 보세요:<br>'+targets.map(function(o){return '<span style="display:inline-block;background:#fff;color:#24163f;border-radius:999px;padding:6px 14px;margin:4px;font-size:21px;font-weight:900">'+o[0]+' '+o[1]+'</span>'}).join('')+'<br>다 찾으면 <b>+30점</b> (하루 1번)';
     setZoom(false);
   }
   function openGame(ev){
