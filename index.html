@@ -687,7 +687,7 @@ function rankingHTML(list){
   ];
   return list.map((x,i)=>{
     const rk=rankInfo(x.points);
-    const line='<span style="flex:0 0 52px;text-align:right">'+(i+1)+'위</span><span style="flex:0 0 44px;display:flex;align-items:center;justify-content:center;line-height:0">'+rankBadge(rk.cur,({'3봉왕관':33,'금관':32,'은관':30,'동관':28,'달':26,'별':24,'해골':22}[rk.cur.name]||26))+'</span><span style="flex:0 0 auto">'+rk.cur.name+'</span><b style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left;font-size:20px;font-weight:900">'+x.nick.replace(/[<>&"]/g,'')+'</b><span style="flex:0 0 auto;margin-left:auto">'+x.points.toLocaleString()+'점</span>';
+    const line='<span style="flex:0 0 52px;text-align:right">'+(i+1)+'위</span><span style="flex:0 0 44px;display:flex;align-items:center;justify-content:center;line-height:0">'+rankBadge(rk.cur,({'3봉왕관':33,'금관':32,'은관':30,'동관':29,'달':28,'별':27,'해골':26}[rk.cur.name]||26))+'</span><span style="flex:0 0 auto">'+rk.cur.name+'</span><b style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left;font-size:20px;font-weight:900">'+x.nick.replace(/[<>&"]/g,'')+'</b><span style="flex:0 0 auto;margin-left:auto">'+x.points.toLocaleString()+'점</span>';
     return '<span style="'+(i<3?rowStyles[i]:'display:flex;align-items:center;gap:10px;padding:8px 14px;margin:6px 0;border-radius:12px;white-space:nowrap;text-align:left')+'">'+line+'</span>';
   }).join('');
 }
@@ -773,7 +773,7 @@ function commentDateText(ts){
   return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+p(d.getHours())+':'+p(d.getMinutes());
 }
 let openReplyId=null;
-function commentBadgeSize(points){return ({'3봉왕관':33,'금관':32,'은관':30,'동관':28,'달':26,'별':24,'해골':22}[rankInfo(points||0).cur.name]||26);}
+function commentBadgeSize(points){return ({'3봉왕관':33,'금관':32,'은관':30,'동관':29,'달':28,'별':27,'해골':26}[rankInfo(points||0).cur.name]||26);}
 function renderCommentItem(c,isReply){
     const item=document.createElement('div');
     item.className='comment-item'+(isReply?' comment-reply':'');
