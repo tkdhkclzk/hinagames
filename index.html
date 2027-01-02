@@ -535,6 +535,76 @@ window.HinaGlobal={isKorean:isKorean,lang:uiLang,country:country,flagSVG:flagSVG
 })();
 
 </script>
+<style>
+/* hina-layout-stable: 새로고침 시 늦게 불러오는 내용 때문에 화면이 움직이지 않게 자리 고정 */
+html{scrollbar-gutter:stable}
+#rankTabs,#htRankTabs{min-height:var(--hina-tabs-h,66px)}
+#rankList,#htRankList{display:block;min-height:var(--hina-rank-h,66px)}
+@media(min-width:900px){#rankList,#htRankList{min-height:var(--hina-rank-h,76px)}}
+#streakBox,#rankBox{min-height:var(--hina-box-h,0px)}
+#commentList{min-height:var(--hina-comments-h,44px)}
+#prevSeasonRecord,#htPrevSeason{min-height:var(--hina-prev-h,0px)}
+.comment-gate{min-height:1.65em}
+#rankingBox:not(.hina-rank-loaded) #rankList{margin-bottom:var(--hina-more-h,0px)}
+.topics{min-height:var(--hina-topics-h,348px)}@media(min-width:900px){.topics{min-height:var(--hina-topics-h,325px)}}
+</style>
+<script>
+/* hina-layout-stable: 랭킹·출석·댓글 높이를 기기에 저장해 다음 새로고침 때 같은 자리로 먼저 열고,
+   같은 날 랭킹은 지난번 내용을 먼저 보여줘 불러오는 동안 화면이 밀리지 않게 한다. */
+(function(){
+'use strict';
+var KEY='hina_layout_stable_v1:'+location.pathname;
+function bucket(){return window.innerWidth>=900?'pc':(window.innerWidth>768?'tab':'mob');}
+function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function read(){try{return JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){return{};}}
+function applyVars(){try{var d=read()[bucket()]||{};var r=document.documentElement.style;
+  ['rank','tabs','box','comments','prev','more','langwrap','pool','topics','pts'].forEach(function(k){
+    if(d[k]!=null)r.setProperty('--hina-'+k+'-h',d[k]+'px');});}catch(e){}}
+applyVars();
+function el(ids){for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e)return e;}return null;}
+function loading(e){return !e||/불러오는 중/.test(e.textContent||'');}
+function restore(){try{
+  var d=read()[bucket()]||{};if(d.date!==today())return;
+  var rank=el(['htRankList','rankList']);
+  if(rank&&d.rankHTML&&loading(rank)){rank.innerHTML=d.rankHTML;
+    var mb=document.getElementById('rankMoreBtn');
+    if(mb&&d.more>0)mb.style.display='inline-block';}
+  var tabs=el(['htRankTabs','rankTabs']);
+  if(tabs&&d.tabsHTML&&!tabs.innerHTML.trim())tabs.innerHTML=d.tabsHTML;
+  var prev=el(['htPrevSeason','prevSeasonRecord']);
+  if(prev&&d.prevHTML&&!prev.innerHTML.trim())prev.innerHTML=d.prevHTML;
+  var my=el(['htMyRank','studyMyRank','myRankPos']);
+  if(my&&d.myRank&&!my.textContent.trim())my.textContent=d.myRank;
+}catch(e){}}
+function remember(){try{requestAnimationFrame(function(){try{
+  var all=read(),b=bucket(),d=all[b]||{};
+  var ids={tabs:['htRankTabs','rankTabs'],box:['streakBox','rankBox'],
+    comments:['commentList'],prev:['htPrevSeason','prevSeasonRecord'],
+    langwrap:['langWrap'],pool:['poolNote'],topics:['topics']};
+  Object.keys(ids).forEach(function(k){var e=el(ids[k]);if(!e)return;
+    if(k==='comments'&&loading(e))return;
+    var h=Math.ceil(e.getBoundingClientRect().height);
+    if(h>0||k==='prev')d[k]=h;});
+  var rank=el(['htRankList','rankList']);
+  if(rank&&!loading(rank)&&rank.children.length<=11){
+    d.rank=Math.ceil(rank.getBoundingClientRect().height);
+    d.rankHTML=rank.innerHTML;d.date=today();
+    var tabs=el(['htRankTabs','rankTabs']);if(tabs&&tabs.innerHTML.trim())d.tabsHTML=tabs.innerHTML;
+    var prev=el(['htPrevSeason','prevSeasonRecord']);if(prev)d.prevHTML=prev.innerHTML;
+    var my=el(['htMyRank','studyMyRank','myRankPos']);if(my)d.myRank=my.textContent;
+    var mb=document.getElementById('rankMoreBtn');
+    if(mb)d.more=(mb.style.display==='none'||!mb.offsetHeight)?0:Math.ceil(mb.getBoundingClientRect().height)+10;
+  }
+  var my2=el(['htMyRank','studyMyRank','myRankPos']);
+  if(my2&&my2.parentElement)d.pts=Math.ceil(my2.parentElement.getBoundingClientRect().height);
+  all[b]=d;localStorage.setItem(KEY,JSON.stringify(all));applyVars();
+}catch(e){}});}catch(e){}}
+window.HinaLayoutStable={remember:remember,restore:restore};
+document.addEventListener('DOMContentLoaded',function(){restore();setTimeout(restore,0);setTimeout(restore,150);
+  setTimeout(remember,4000);});
+window.addEventListener('load',function(){setTimeout(remember,3000);});
+})();
+</script>
 </head>
 <body>
 <header>
@@ -1072,7 +1142,7 @@ async function loadRanking(){
       }else myEl.textContent='';
     }
     const prevNick=lockedNick();
-    if(prevNick)loadPrevSeasonRecord(prevNick);
+    if(prevNick)loadPrevSeasonRecord(prevNick);var _rb=$('rankingBox');if(_rb)_rb.classList.add('hina-rank-loaded');if(window.HinaLayoutStable)HinaLayoutStable.remember();
   }catch(e){$('rankList').textContent='랭킹을 불러오지 못했어요. 잠시 뒤 다시 봐주세요.';}
 }
 /* ===== 댓글 (닉네임 등록자만, 계급 상관없음, 대댓글, 욕설·비속어 필터) ===== */
