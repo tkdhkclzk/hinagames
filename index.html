@@ -1661,9 +1661,9 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
 <script>
 // 숨은그림찾기: 재미모드 밑 버튼으로 전체 화면을 열고, 물건 5개를 찾으면 하루 1번 +30점 (닉네임 없으면 플레이만)
 (function(){
-  var SCENES=[{src:"hidden.jpg",items:[["🦉","부엉이",260,235],["🌳🪑","그네",395,330],["🐌","달팽이",60,710],["🔍","돋보기",393,808],["🏔️💦","폭포",891,244],["🪁","연",603,163]]},{src:"hidden2.jpg",items:[["🦉","부엉이",88,82],["🌳🪑","그네",126,355],["🏔️💦","폭포",413,125],["🪁","연",638,58],["🔍","돋보기",590,852],["🌉","다리",738,465]]}]; // 그림 안에 하나만 있는 물건만
-  var sceneIdx=0;
-  var targets=[],found=new Set(),downX=0,downY=0,bodyOverflow='',lastOpener=null,nextTimer=null;
+  var SCENES=[{src:"hidden.jpg",items:[["🦉","부엉이",260,235],["🌳🪑","그네",395,330],["🐌","달팽이",60,710],["🔍","돋보기",393,808],["🏔️💦","폭포",891,244],["🪁","연",603,163]]},{src:"hidden2.jpg",items:[["🦉","부엉이",88,82],["🌳🪑","그네",126,355],["🏔️💦","폭포",413,125],["🪁","연",638,58],["🔍","돋보기",590,852],["🌉","다리",738,465]]},{src:"hidden3.jpg",items:[["🗼","등대",810,90],["🕊️","갈매기",702,40],["🦉","부엉이",62,98],["🏔️💦","폭포",876,372],["🥅","그물",315,745],["🐚","조개",428,955],["⛱️","파란 차양",454,461],["⛱️","줄무늬 차양",382,626]]},{src:"hidden4.jpg",ratio:0.8,items:[["🍊","감나무",172,112],["🏺","장독대",263,324],["🌳🪑","그네",304,524],["🪁","연",822,33],["🔍","돋보기",380,914],["🐌","달팽이",320,945],["🏔️💦","폭포",702,232],["🌉","다리",792,599]]},{src:"hidden5.jpg",items:[["🦉","부엉이",878,138],["🪁","연",412,84],["⛄","눈사람",231,611],["🌳🪑","그네",161,654],["🌉","다리",545,727],["🏮","등불",708,568],["🐰","토끼",325,960],["🦢","백로",777,957]]}]; // 그림 5장 확정, 그림 안에 하나만 있는 물건만
+  var sceneIdx=Math.floor(Math.random()*SCENES.length);
+  var targets=[],found=new Set(),lastCombo='',downX=0,downY=0,bodyOverflow='',lastOpener=null,nextTimer=null;
   var box=document.getElementById('hiddenGameBox'),viewport=document.getElementById('hiddenGameViewport'),
       wrap=document.getElementById('hiddenGameWrap'),marks=document.getElementById('hiddenGameMarks'),
       text=document.getElementById('hiddenGameText'),msg=document.getElementById('hiddenGameMsg'),
@@ -1687,17 +1687,17 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
     setTimeout(function(){mag.remove();rip.remove();},650);
   }
   function renderTargets(){
-    var src=SCENES[sceneIdx].src;
+    var src=SCENES[sceneIdx].src,ratio=SCENES[sceneIdx].ratio||1.333,cropH=14*ratio;
     text.innerHTML='찾아 보세요:<br>'+targets.map(function(o){
       var isFound=found.has(o[1]);
       var px=Math.max(0,Math.min(100,(o[2]/10-7)/86*100));
-      var py=Math.max(0,Math.min(100,(o[3]/10-9.333)/81.333*100));
-      return '<span class="hidden-target'+(isFound?' found':'')+'" aria-label="'+o[1]+(isFound?' 찾음':'')+'"><span class="hidden-target-thumb" style="background-image:url('+src+');background-size:714.29% 535.71%;background-position:'+px.toFixed(2)+'% '+py.toFixed(2)+'%"><span class="hidden-target-check">✓</span></span><span class="hidden-target-name">'+o[1]+'</span>'+(isFound?'<span aria-hidden="true">✓</span>':'')+'</span>';
+      var py=Math.max(0,Math.min(100,(o[3]/10-cropH/2)/(100-cropH)*100));
+      return '<span class="hidden-target'+(isFound?' found':'')+'" aria-label="'+o[1]+(isFound?' 찾음':'')+'"><span class="hidden-target-thumb" style="background-image:url('+src+');background-size:714.29% '+(10000/cropH).toFixed(2)+'%;background-position:'+px.toFixed(2)+'% '+py.toFixed(2)+'%"><span class="hidden-target-check">✓</span></span><span class="hidden-target-name">'+o[1]+'</span>'+(isFound?'<span aria-hidden="true">✓</span>':'')+'</span>';
     }).join('')+'<br>다 찾으면 <b>+30점</b> (하루 1번)';
   }
   function start(){
     if(nextTimer){clearTimeout(nextTimer);nextTimer=null;}
-    targets=SCENES[sceneIdx].items.slice().sort(function(){return Math.random()-.5}).slice(0,5);
+    for(var tries=0;tries<30;tries++){targets=SCENES[sceneIdx].items.slice().sort(function(){return Math.random()-.5}).slice(0,5);var combo=sceneIdx+':'+targets.map(function(o){return o[1]}).sort().join('|');if(combo!==lastCombo){lastCombo=combo;break;}}
     found=new Set();marks.innerHTML='';msg.textContent='';
     renderTargets();
     setZoom(false);
@@ -1739,14 +1739,16 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
     marks.appendChild(m);
     if(found.size<targets.length){msg.textContent='✅ 맞았어요! '+best[1]+' 찾았어요! '+(targets.length-found.size)+'개 남았어요.';return;}
     var r2=getRankData(),today=todayKey();
-    if(!lockedNick()){msg.textContent='🎉 축하해요! 다 찾았어요! 닉네임을 정하면 다음부터 +30점을 받아요. 새 그림이 바로 나와요!';nextTimer=setTimeout(start,2000);return;}
-    if(r2.hiddenDay===today){msg.textContent='🎉 축하해요! 다 찾았어요! 오늘 +30점은 이미 받았어요. 새 그림이 바로 나와요!';nextTimer=setTimeout(start,2000);return;}
+    if(!lockedNick()){msg.textContent='🎉 축하해요! 다 찾았어요! 닉네임을 정하면 다음부터 +30점을 받아요. 새 그림이 바로 나와요!';nextTimer=setTimeout(newPic,2000);return;}
+    if(r2.hiddenDay===today){msg.textContent='🎉 축하해요! 다 찾았어요! 오늘 +30점은 이미 받았어요. 새 그림이 바로 나와요!';nextTimer=setTimeout(newPic,2000);return;}
     r2.hiddenDay=today;r2.points=(r2.points||0)+30;saveJSON('hinaquiz_rank',r2);
-    msg.textContent='🎉 축하해요! 다 찾았어요! +30점 받았어요! 새 그림이 바로 나와요!';nextTimer=setTimeout(start,2000);
+    msg.textContent='🎉 축하해요! 다 찾았어요! +30점 받았어요! 새 그림이 바로 나와요!';nextTimer=setTimeout(newPic,2000);
     refreshHome();autoSyncRanking();
   });
   document.getElementById('hiddenGameRestart').addEventListener('click',start);
-  document.getElementById('hiddenGameNewPic').addEventListener('click',function(){sceneIdx=(sceneIdx+1)%SCENES.length;document.getElementById('hiddenGameImg').src=SCENES[sceneIdx].src;start();});
+  function newPic(){var n=sceneIdx;while(SCENES.length>1&&n===sceneIdx)n=Math.floor(Math.random()*SCENES.length);sceneIdx=n;document.getElementById('hiddenGameImg').src=SCENES[sceneIdx].src;start();}
+  document.getElementById('hiddenGameNewPic').addEventListener('click',newPic);
+  document.getElementById('hiddenGameImg').src=SCENES[sceneIdx].src;
   start();
 })();
 </script>
