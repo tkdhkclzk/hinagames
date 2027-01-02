@@ -214,6 +214,7 @@
   .hidden-game-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:0 12px}
   .hidden-game-controls button{border:0;border-radius:14px;padding:14px 20px;font-family:inherit;font-size:17px;font-weight:950;cursor:pointer}
   #hiddenGameRestart{background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#fff}
+  #hiddenGameNewPic{background:linear-gradient(90deg,#db2777,#9333ea);color:#fff}
   #hiddenGameZoom{background:#fff;color:#1d4ed8;border:2px solid #93c5fd}
   @media(max-width:430px){
     .hidden-game-title{font-size:25px}
@@ -325,7 +326,7 @@
         <p id="hiddenGameText">그림 속에 숨은 물건 5개를 찾아 눌러 보세요!<br>다 찾으면 <b>+30점</b> (하루 1번)</p>
         <div id="hiddenGameViewport">
           <div id="hiddenGameWrap">
-            <img src="hidden.jpg" alt="숨은그림찾기 그림" draggable="false">
+            <img id="hiddenGameImg" src="hidden.jpg" alt="숨은그림찾기 그림" draggable="false">
             <div id="hiddenGameMarks" style="position:absolute;inset:0"></div>
           </div>
         </div>
@@ -333,6 +334,7 @@
         <div class="hidden-game-controls">
           <button type="button" id="hiddenGameZoom">🔎 크게 보기</button>
           <button type="button" id="hiddenGameRestart">🔄 다른 물건 찾기</button>
+          <button type="button" id="hiddenGameNewPic">🖼️ 새 그림</button>
         </div>
       </div>
     </div>
@@ -1649,7 +1651,8 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
 <script>
 // 숨은그림찾기: 재미모드 밑 버튼으로 전체 화면을 열고, 물건 5개를 찾으면 하루 1번 +30점 (닉네임 없으면 플레이만)
 (function(){
-  var ITEMS=[["🦉","부엉이",260,235],["🌳🪑","그네",395,330],["🐌","달팽이",60,710],["🔍","돋보기",393,808],["🏔️💦","폭포",891,244],["🪁","연",603,163]]; // 그림 안에 하나만 있는 물건만 (나비·닭처럼 여러 개 있는 것은 제외)
+  var SCENES=[{src:"hidden.jpg",items:[["🦉","부엉이",260,235],["🌳🪑","그네",395,330],["🐌","달팽이",60,710],["🔍","돋보기",393,808],["🏔️💦","폭포",891,244],["🪁","연",603,163]]},{src:"hidden2.jpg",items:[["🦉","부엉이",88,82],["🌳🪑","그네",126,355],["🏔️💦","폭포",413,125],["🪁","연",638,58],["🔍","돋보기",590,852],["🌉","다리",738,465]]}]; // 그림 안에 하나만 있는 물건만
+  var sceneIdx=0;
   var targets=[],found=new Set(),downX=0,downY=0,bodyOverflow='',lastOpener=null,nextTimer=null;
   var box=document.getElementById('hiddenGameBox'),viewport=document.getElementById('hiddenGameViewport'),
       wrap=document.getElementById('hiddenGameWrap'),marks=document.getElementById('hiddenGameMarks'),
@@ -1675,7 +1678,7 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
   }
   function start(){
     if(nextTimer){clearTimeout(nextTimer);nextTimer=null;}
-    targets=ITEMS.slice().sort(function(){return Math.random()-.5}).slice(0,5);
+    targets=SCENES[sceneIdx].items.slice().sort(function(){return Math.random()-.5}).slice(0,5);
     found=new Set();marks.innerHTML='';msg.textContent='';
     text.innerHTML='찾아 보세요:<br>'+targets.map(function(o){return '<span style="display:inline-block;background:#fff;color:#24163f;border-radius:999px;padding:6px 14px;margin:4px;font-size:21px;font-weight:900">'+o[0]+' '+o[1]+'</span>'}).join('')+'<br>다 찾으면 <b>+30점</b> (하루 1번)';
     setZoom(false);
@@ -1724,6 +1727,7 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
     refreshHome();autoSyncRanking();
   });
   document.getElementById('hiddenGameRestart').addEventListener('click',start);
+  document.getElementById('hiddenGameNewPic').addEventListener('click',function(){sceneIdx=(sceneIdx+1)%SCENES.length;document.getElementById('hiddenGameImg').src=SCENES[sceneIdx].src;start();});
   start();
 })();
 </script>
