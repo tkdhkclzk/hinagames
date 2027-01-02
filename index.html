@@ -325,26 +325,20 @@
 #gamesNickRow{grid-template-rows:43px!important}#gamesNickRow #topNickText,#gamesNickRow #topNickCreate{height:43px!important;min-height:43px!important;max-height:43px!important;align-self:start!important}@media(max-width:768px){#gamesNickRow{margin-top:19px!important}}@media(min-width:900px){#gamesNickRow{grid-template-rows:49px!important}#gamesNickRow #topNickText,#gamesNickRow #topNickCreate{height:49px!important;min-height:49px!important;max-height:49px!important}}
 </style>
 <script>
-/* Hina Global: 전세계 랭킹 국기 + 해외 접속 자동번역 (한국어 접속은 번역 없음) */
+/* Hina Global: 히나게임즈는 한국어 전용 (브라우저 언어와 관계없이 번역하지 않음, 랭킹 국기 표시는 유지) */
 (function(){
 'use strict';
 var LANGS=['en','ja','zh','es','fr','de','vi','th','id','tl'];
-var raw=(navigator.languages&&navigator.languages[0])||navigator.language||'en';
+var raw=(navigator.languages&&navigator.languages[0])||navigator.language||'ko';
 var parts=String(raw).replace('_','-').split('-');
-var lang=(parts[0]||'en').toLowerCase(); if(lang==='fil')lang='tl';
+var lang=(parts[0]||'ko').toLowerCase(); if(lang==='fil')lang='tl';
 var region=''; for(var i=1;i<parts.length;i++){if(/^[A-Za-z]{2}$/.test(parts[i])){region=parts[i].toUpperCase();break;}}
-var isKorean=(lang==='ko'||region==='KR');
-var uiLang=isKorean?'ko':(LANGS.indexOf(lang)>=0?lang:'en');
+var isKorean=true;
+var uiLang='ko';
 var LANG_COUNTRY={ko:'KR',ja:'JP',zh:'CN',es:'ES',fr:'FR',de:'DE',vi:'VN',th:'TH',id:'ID',tl:'PH',en:'US'};
-var country=region||LANG_COUNTRY[lang]||'US';
+var country=region||LANG_COUNTRY[lang]||'KR';
 try{localStorage.setItem('hina_country',country);}catch(e){}
-if(isKorean){
-  try{localStorage.setItem('hinaStudy_uiLang','ko');}catch(e){}
-  var st=document.createElement('style');st.textContent='#uiLangs{display:none!important}';(document.head||document.documentElement).appendChild(st);
-}else{
-  try{if(!localStorage.getItem('hinaStudy_uiLang')&&['en','ja','zh','es','fr','de','vi','th'].indexOf(uiLang)>=0)localStorage.setItem('hinaStudy_uiLang',uiLang);}catch(e){}
-  document.documentElement.lang=uiLang;
-}
+document.documentElement.lang='ko';
 /* 국기 SVG (Windows에서 JP 글자로 깨지지 않게 그림으로) */
 function flagSVG(code){
   code=String(code||'KR').toUpperCase(); if(!/^[A-Z]{2}$/.test(code))code='KR';
