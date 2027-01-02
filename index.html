@@ -12,6 +12,16 @@
 <meta name="apple-mobile-web-app-title" content="히나게임즈">
 <title>히나퀴즈 | 히나게임즈</title>
 <meta name="description" content="히나게임즈의 매일 상식 퀴즈. 하루 10문제, 7개 이상 맞히면 다음 주제 오픈, 100점이면 보너스 문제와 배지까지.">
+<link rel="canonical" href="https://tkdhkclzk.github.io/hinagames/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="히나게임즈">
+<meta property="og:title" content="히나퀴즈 | 매일 상식 퀴즈">
+<meta property="og:description" content="매일 상식 퀴즈 10문제, 숨은그림찾기, 출석과 왕관 계급 랭킹">
+<meta property="og:url" content="https://tkdhkclzk.github.io/hinagames/">
+<meta property="og:image" content="https://tkdhkclzk.github.io/hinagames/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="keywords" content="상식퀴즈,매일 퀴즈,숨은그림찾기,한국 상식,히나게임즈,히나퀴즈">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"히나게임즈 히나퀴즈","url":"https://tkdhkclzk.github.io/hinagames/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;background:linear-gradient(160deg,#141433,#2b1b4d 55%,#4a145a);color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 40px}
@@ -234,6 +244,19 @@
     #hiddenGameMsg{font-size:17px}
     .hidden-game-controls button{flex:1 1 150px;padding:13px 12px;font-size:16px}
   }
+
+  /* HINA_MONETIZATION_V1: 승인·제휴 링크가 생기기 전에는 화면에 보이지 않는 수익화 자리 */
+  .hina-ad-slot{display:none;margin:28px auto 8px;max-width:728px;min-height:250px;text-align:center}
+  .hina-ad-slot .hina-ad-label{display:block;font-size:12px;letter-spacing:2px;opacity:.65;margin-bottom:6px}
+  .hina-affiliate{display:none;margin:18px auto 8px;max-width:560px;border:1.5px solid rgba(127,127,127,.35);border-radius:16px;padding:16px;text-align:center;line-height:1.6}
+  .hina-affiliate a{display:inline-block;margin-top:8px;padding:11px 18px;border-radius:999px;background:#0b7a55;color:#fff!important;font-weight:900;text-decoration:none}
+  .hina-affiliate small{display:block;margin-top:9px;font-size:12px;opacity:.75}
+  .hina-crosslinks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px auto 4px;text-align:center}
+  .hina-crosslinks a{border:1.5px solid rgba(127,127,127,.4);border-radius:999px;padding:8px 14px;text-decoration:none;font-weight:800}
+  .hina-privacy{max-width:640px;margin:14px auto 0;text-align:center;font-size:13px;line-height:1.7;opacity:.85}
+  .hina-privacy summary{cursor:pointer;font-weight:800}
+  .hina-support{display:none;margin:12px auto 0;text-align:center}
+  .hina-crosslinks a{font-size:14px;color:#ffd166;background:rgba(255,255,255,.08)}.hina-affiliate a{background:#ffd166;color:#2b1b4d!important}.hina-support a{color:#ffd166;font-weight:900}
 </style>
 <script>
 /* Hina Global: 전세계 랭킹 국기 + 해외 접속 자동번역 (한국어 접속은 번역 없음) */
@@ -524,7 +547,17 @@ window.HinaGlobal={isKorean:isKorean,lang:uiLang,country:country,flagSVG:flagSVG
     <button class="btn secondary" id="homeBtn">처음으로</button>
   </section>
 
-  <div class="sponsor"><b>스폰서 슬롯</b>이 자리에 광고가 들어갈 예정이에요</div>
+<!-- HINA_MONETIZATION_V1 -->
+  <div class="hina-ad-slot" id="hinaAdSlot" aria-label="광고"><span class="hina-ad-label">광고</span></div>
+  <aside class="hina-affiliate" id="hinaAffiliateCard" aria-label="제휴 안내">
+    <b data-affiliate-title></b>
+    <div data-affiliate-text></div>
+    <a data-affiliate-link href="#" rel="sponsored nofollow noopener">자세히 보기</a>
+    <small>제휴 링크예요. 이 링크로 구매하면 운영자가 수수료를 받을 수 있고, 구매 가격은 달라지지 않아요.</small>
+  </aside>
+  <nav class="hina-crosslinks" aria-label="히나 다른 웹"><a href="https://tkdhkclzk.github.io/hina-study/">🌍 언어퀴즈 히나스터디</a><a href="https://tkdhkclzk.github.io/hina-anbu/">🌸 어르신 큰글씨 히나안부</a></nav>
+  <div class="hina-support" id="hinaSupport"><a href="#" rel="noopener">☕ 운영 응원하기</a></div>
+  <details class="hina-privacy"><summary>개인정보 · 광고 안내</summary><p>점수·출석 기록은 이 기기에 저장되고, 닉네임·점수·댓글은 랭킹과 댓글 표시를 위해 서버에 저장될 수 있어요. 광고·제휴가 켜지면 제공자가 쿠키를 사용할 수 있어요.</p></details>
 </main>
 <footer>히나게임즈 · 히나퀴즈<br>© 2027 히나게임즈. 모든 콘텐츠의 무단 복제·배포를 금지합니다.</footer>
     <div class="savecode" id="hiddenGameBox" role="dialog" aria-modal="true" aria-labelledby="hiddenGameTitle" aria-hidden="true">
@@ -1950,6 +1983,60 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
   document.getElementById('hiddenGameNewPic').addEventListener('click',newPic);
   document.getElementById('hiddenGameImg').src=SCENES[sceneIdx].src;
   start();
+})();
+</script>
+
+<script>
+/* HINA_MONETIZATION_V1
+   자동으로 켜지지 않는다. AdSense 승인 후 adsenseClient/adSlot,
+   제휴 승인 후 affiliateUrl, 후원 페이지 확인 후 supportUrl만 채우면 된다.
+   쿠팡 링크는 넣지 않는다. */
+window.HINA_MONETIZATION = window.HINA_MONETIZATION || {
+  adsenseClient: '',
+  adSlot: '',
+  affiliateUrl: '',
+  affiliateTitle: "상식 더 넓히기",
+  affiliateText: "책과 강의로 오늘 퀴즈 주제를 더 깊이 파보세요.",
+  affiliateButton: "추천 보기",
+  supportUrl: '',
+  rewardedHints: false
+};
+(function(){
+  var cfg=window.HINA_MONETIZATION;
+  function httpsUrl(v){ try{ var u=new URL(v); return u.protocol==='https:'?u.href:''; }catch(e){ return ''; } }
+  var affiliate=httpsUrl(cfg.affiliateUrl), support=httpsUrl(cfg.supportUrl);
+  var card=document.getElementById('hinaAffiliateCard');
+  if(card && affiliate){
+    card.querySelector('[data-affiliate-title]').textContent=cfg.affiliateTitle||'';
+    card.querySelector('[data-affiliate-text]').textContent=cfg.affiliateText||'';
+    var a=card.querySelector('[data-affiliate-link]');
+    a.href=affiliate; a.textContent=cfg.affiliateButton||'자세히 보기';
+    a.rel='sponsored nofollow noopener'; a.target='_blank';
+    card.style.display='block';
+  }
+  var supportBox=document.getElementById('hinaSupport');
+  if(supportBox && support){
+    var sa=supportBox.querySelector('a'); sa.href=support; sa.rel='noopener'; sa.target='_blank';
+    supportBox.style.display='block';
+  }
+  var slot=document.getElementById('hinaAdSlot');
+  if(slot && /^ca-pub-\d+$/.test(cfg.adsenseClient||'') && /^\d+$/.test(cfg.adSlot||'')){
+    slot.style.display='block';
+    var _st=document.getElementById('sponsorTitle'); if(_st)_st.textContent='광고';
+    var _sx=document.getElementById('sponsorText'); if(_sx)_sx.textContent='';
+    var ins=document.createElement('ins');
+    ins.className='adsbygoogle'; ins.style.display='block';
+    ins.setAttribute('data-ad-client',cfg.adsenseClient);
+    ins.setAttribute('data-ad-slot',cfg.adSlot);
+    ins.setAttribute('data-ad-format','auto');
+    ins.setAttribute('data-full-width-responsive','true');
+    slot.appendChild(ins);
+    var s=document.createElement('script');
+    s.async=true; s.crossOrigin='anonymous';
+    s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(cfg.adsenseClient);
+    s.onload=function(){ try{ (window.adsbygoogle=window.adsbygoogle||[]).push({}); }catch(e){} };
+    document.head.appendChild(s);
+  }
 })();
 </script>
 </body>
