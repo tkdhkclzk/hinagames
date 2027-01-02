@@ -156,6 +156,7 @@
     h1{font-size:56px}
     .sub{font-size:17px}
     main{max-width:860px;margin-top:28px}
+    #rankList>span{gap:14px!important;padding:11px 18px!important;margin:8px 0!important}
     .card{padding:36px 40px;border-radius:28px;margin-bottom:22px}
     .meta{font-size:15px}
     .cat{font-size:14px;padding:6px 14px}
@@ -680,15 +681,15 @@ async function fetchRankingAll(app,season){
 function rankingHTML(list){
   if(!list.length)return '아직 순위가 없어요. 닉네임을 정하고 출석하면 자동으로 올라가고, 오늘 점수는 내일부터 보여요!';
   const rowStyles=[
-    'display:flex;align-items:center;background:linear-gradient(135deg,#fff7cc,#f7c948 45%,#d97706);color:#3a2400;border-radius:12px;padding:3px 12px;margin:4px 0;font-size:19px;font-weight:900;line-height:1.35;box-shadow:0 0 18px rgba(247,201,72,.85),0 4px 14px rgba(217,119,6,.45)',
-    'display:flex;align-items:center;background:linear-gradient(135deg,#ffffff,#e2e8f0 55%,#94a3b8);color:#1e293b;border-radius:12px;padding:7px 12px;margin:4px 0;font-size:19px;font-weight:900;box-shadow:0 2px 10px rgba(148,163,184,.5)',
-    'display:flex;align-items:center;background:linear-gradient(135deg,#fde8d7,#f3c08a 55%,#b45309);color:#3a1c00;border-radius:12px;padding:7px 12px;margin:4px 0;font-size:19px;font-weight:900;box-shadow:0 2px 10px rgba(180,83,9,.45)'
+    'display:flex;align-items:center;background:linear-gradient(135deg,#fff7cc,#f7c948 45%,#d97706);color:#3a2400;border-radius:12px;gap:10px;padding:8px 14px;margin:6px 0;font-size:19px;white-space:nowrap;text-align:left;font-weight:900;line-height:1.35;box-shadow:0 0 18px rgba(247,201,72,.85),0 4px 14px rgba(217,119,6,.45)',
+    'display:flex;align-items:center;background:linear-gradient(135deg,#ffffff,#e2e8f0 55%,#94a3b8);color:#1e293b;border-radius:12px;gap:10px;padding:8px 14px;margin:6px 0;font-size:19px;font-weight:900;white-space:nowrap;text-align:left;box-shadow:0 2px 10px rgba(148,163,184,.5)',
+    'display:flex;align-items:center;background:linear-gradient(135deg,#fde8d7,#f3c08a 55%,#b45309);color:#3a1c00;border-radius:12px;gap:10px;padding:8px 14px;margin:6px 0;font-size:19px;font-weight:900;white-space:nowrap;text-align:left;box-shadow:0 2px 10px rgba(180,83,9,.45)'
   ];
   return list.map((x,i)=>{
     const rk=rankInfo(x.points);
-    const line='<span style="flex:0 0 52px;text-align:right">'+(i+1)+'위</span><span style="flex:0 0 44px;display:flex;align-items:center;justify-content:center;line-height:0">'+rankBadge(rk.cur,({'3봉왕관':33,'금관':32,'은관':30,'동관':28,'달':26,'별':24,'해골':22}[rk.cur.name]||26))+'</span> <b style="font-size:'+(i===0?'20px':'20px')+';font-weight:900">'+x.nick.replace(/[<>&"]/g,'')+'</b> · '+x.points.toLocaleString()+'점';
-    return '<span style="'+(i<3?rowStyles[i]:'display:flex;align-items:center')+'">'+line+'</span>';
-  }).join('<br>');
+    const line='<span style="flex:0 0 52px;text-align:right">'+(i+1)+'위</span><span style="flex:0 0 44px;display:flex;align-items:center;justify-content:center;line-height:0">'+rankBadge(rk.cur,({'3봉왕관':33,'금관':32,'은관':30,'동관':28,'달':26,'별':24,'해골':22}[rk.cur.name]||26))+'</span><span style="flex:0 0 auto">'+rk.cur.name+'</span><b style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left;font-size:20px;font-weight:900">'+x.nick.replace(/[<>&"]/g,'')+'</b><span style="flex:0 0 auto;margin-left:auto">'+x.points.toLocaleString()+'점</span>';
+    return '<span style="'+(i<3?rowStyles[i]:'display:flex;align-items:center;gap:10px;padding:8px 14px;margin:6px 0;border-radius:12px;white-space:nowrap;text-align:left')+'">'+line+'</span>';
+  }).join('');
 }
 function toggleRankMore(){const all=window._rankAll||[];window._rankExpanded=!window._rankExpanded;$('rankList').innerHTML=rankingHTML(all.slice(0,window._rankExpanded?100:10));const mb=$('rankMoreBtn');if(mb)mb.textContent=window._rankExpanded?'🏆 TOP 10만 보기':'🏆 랭킹 100위까지 보기';}
 async function loadRanking(){
