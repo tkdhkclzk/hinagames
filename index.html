@@ -199,8 +199,16 @@
   #hiddenGameText{margin:8px 12px 12px;font-size:20px;line-height:1.55;opacity:1}
   #hiddenGameText b{font-size:22px;color:#ffd166}
   #hiddenGameViewport{width:100%;max-height:calc(100dvh - 252px);overflow:auto;background:#fff;line-height:0;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
-  #hiddenGameWrap{position:relative;width:100%;max-width:none;margin:0;border-radius:0;overflow:hidden;line-height:0;cursor:zoom-in}
-  #hiddenGameWrap.zoomed{width:185%;cursor:zoom-out}
+  #hiddenGameWrap{position:relative;width:100%;max-width:none;margin:0;border-radius:0;overflow:hidden;line-height:0;cursor:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2764%27%20height%3D%2764%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cline%20x1%3D%2763%27%20y1%3D%2763%27%20x2%3D%2789%27%20y2%3D%2789%27%20stroke%3D%27%232563eb%27%20stroke-width%3D%2715%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2742%27%20cy%3D%2742%27%20r%3D%2731%27%20fill%3D%27rgba%28255%2C255%2C255%2C0.28%29%27%20stroke%3D%27%232563eb%27%20stroke-width%3D%279%27%2F%3E%3Cpath%20d%3D%27M25%2031%20Q31%2020%2045%2019%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C255%2C255%2C0.95%29%27%20stroke-width%3D%276%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2742%27%20cy%3D%2742%27%20r%3D%273.5%27%20fill%3D%27%232563eb%27%2F%3E%3C%2Fsvg%3E") 27 27, zoom-in}
+  #hiddenGameWrap.zoomed{width:185%;cursor:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2764%27%20height%3D%2764%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cline%20x1%3D%2763%27%20y1%3D%2763%27%20x2%3D%2789%27%20y2%3D%2789%27%20stroke%3D%27%232563eb%27%20stroke-width%3D%2715%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2742%27%20cy%3D%2742%27%20r%3D%2731%27%20fill%3D%27rgba%28255%2C255%2C255%2C0.28%29%27%20stroke%3D%27%232563eb%27%20stroke-width%3D%279%27%2F%3E%3Cpath%20d%3D%27M25%2031%20Q31%2020%2045%2019%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C255%2C255%2C0.95%29%27%20stroke-width%3D%276%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2742%27%20cy%3D%2742%27%20r%3D%273.5%27%20fill%3D%27%232563eb%27%2F%3E%3C%2Fsvg%3E") 27 27, zoom-in}
+  .hidden-game-fx{position:absolute;width:72px;height:72px;transform:translate(-37%,-37%);pointer-events:none;z-index:5;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));animation:hiddenGamePop .45s ease-out forwards}
+  .hidden-game-fx.miss{animation:hiddenGameShake .4s ease-out forwards}
+  .hidden-game-ripple{position:absolute;width:26px;height:26px;transform:translate(-50%,-50%);border:4px solid #2563eb;border-radius:50%;pointer-events:none;z-index:4;animation:hiddenGameRipple .55s ease-out forwards}
+  .hidden-game-ripple.miss{border-color:#e11d48}
+  .hidden-game-x{position:absolute;transform:translate(-50%,-130%);background:#e11d48;color:#fff;border:2px solid #fff;border-radius:99px;padding:2px 10px;font-size:15px;font-weight:950;line-height:1.3;white-space:nowrap;pointer-events:none;z-index:6;animation:hiddenGamePop .4s ease-out forwards}
+  @keyframes hiddenGamePop{0%{scale:.6;opacity:.4}45%{scale:1.25;opacity:1}100%{scale:1;opacity:0}}
+  @keyframes hiddenGameShake{0%,100%{translate:0 0;opacity:1}25%{translate:-7px 0}55%{translate:7px 0}80%{translate:-4px 0;opacity:1}100%{opacity:0}}
+  @keyframes hiddenGameRipple{0%{width:22px;height:22px;opacity:.95}100%{width:110px;height:110px;opacity:0}}
   #hiddenGameWrap img{width:100%;display:block;user-select:none;-webkit-user-drag:none}
   #hiddenGameMsg{margin:12px 12px 8px;font-size:19px;font-weight:900;line-height:1.5;min-height:1.5em;opacity:1}
   .hidden-game-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:0 12px}
@@ -1655,6 +1663,16 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
     zoomBtn.setAttribute('aria-pressed',zoomed?'true':'false');
     if(!zoomed){viewport.scrollLeft=0;viewport.scrollTop=0;}
   }
+  function fx(px,py,ok){
+    var mag=document.createElement('div');mag.className='hidden-game-fx'+(ok?'':' miss');
+    mag.style.left=px+'%';mag.style.top=py+'%';
+    mag.innerHTML="<svg width='72' height='72' viewBox='0 0 100 100'><line x1='63' y1='63' x2='89' y2='89' stroke='"+(ok?'#2563eb':'#e11d48')+"' stroke-width='15' stroke-linecap='round'/><circle cx='42' cy='42' r='31' fill='rgba(255,255,255,0.30)' stroke='"+(ok?'#2563eb':'#e11d48')+"' stroke-width='9'/><path d='M25 31 Q31 20 45 19' fill='none' stroke='rgba(255,255,255,0.95)' stroke-width='6' stroke-linecap='round'/><circle cx='42' cy='42' r='3.5' fill='"+(ok?'#2563eb':'#e11d48')+"'/></svg>";
+    var rip=document.createElement('div');rip.className='hidden-game-ripple'+(ok?'':' miss');
+    rip.style.left=px+'%';rip.style.top=py+'%';
+    marks.appendChild(rip);marks.appendChild(mag);
+    if(!ok){var xb=document.createElement('div');xb.className='hidden-game-x';xb.textContent='✕ 아니에요';xb.style.left=px+'%';xb.style.top=py+'%';marks.appendChild(xb);setTimeout(function(){xb.remove();},650);}
+    setTimeout(function(){mag.remove();rip.remove();},650);
+  }
   function start(){
     if(nextTimer){clearTimeout(nextTimer);nextTimer=null;}
     targets=ITEMS.slice().sort(function(){return Math.random()-.5}).slice(0,5);
@@ -1690,7 +1708,8 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
     var x=(ev.clientX-r.left)/r.width*1000,y=(ev.clientY-r.top)/r.height*1000;
     var best=null,bd=1e9;
     targets.forEach(function(o){var d=Math.hypot(x-o[2],(y-o[3])*r.width/r.height);if(d<bd){bd=d;best=o}});
-    if(!best||bd>80||found.has(best[1]))return; // 반경 약 8%, 엉뚱한 곳은 아무 일 없음
+    if(!best||bd>80||found.has(best[1])){fx(x/10,y/10,false);if(found.size<targets.length)msg.textContent='🔍 아니에요! 돋보기 가운데를 잘 맞춰 다시 찾아보세요.';return;}
+    fx(x/10,y/10,true);
     found.add(best[1]);
     var m=document.createElement('div');
     m.style.cssText='position:absolute;left:'+(best[2]/10)+'%;top:'+(best[3]/10)+'%;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);border:5px solid #d40000;border-radius:50%;box-sizing:border-box;pointer-events:none;box-shadow:0 0 0 3px rgba(255,255,255,.85),0 4px 14px rgba(0,0,0,.35)';
