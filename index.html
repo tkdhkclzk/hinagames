@@ -184,6 +184,37 @@
     .sponsor{font-size:15px;padding:28px}
     footer{font-size:14px}
   }
+
+  /* 숨은그림찾기: 하단 버튼을 누르면 모바일 전체 화면으로 크게 표시 */
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .hidden-game-fab{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99997;border:0;border-radius:999px;padding:13px 18px;background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#fff;font-family:inherit;font-size:16px;font-weight:950;line-height:1.25;cursor:pointer;box-shadow:0 8px 24px rgba(37,99,235,.42);-webkit-tap-highlight-color:transparent}
+  .hidden-game-fab:active{transform:scale(.97)}
+  #hiddenGameBox{display:none}
+  #hiddenGameBox.open{display:block;position:fixed;inset:0;z-index:100001;margin:0;padding:calc(14px + env(safe-area-inset-top)) 0 calc(18px + env(safe-area-inset-bottom));overflow-y:auto;border:0;border-radius:0;background:linear-gradient(160deg,#141433,#2b1b4d 55%,#4a145a);color:#fff;text-align:center}
+  .hidden-game-panel{width:100%;max-width:1100px;margin:0 auto}
+  .hidden-game-head{position:relative;padding:2px 58px 0}
+  .hidden-game-title{font-size:28px;font-weight:950;line-height:1.25}
+  .hidden-game-close{position:absolute;top:0;right:12px;width:46px;height:46px;border:0;border-radius:50%;background:#fff;color:#2b1b4d;font-size:25px;font-weight:900;line-height:1;cursor:pointer}
+  #hiddenGameText{margin:8px 12px 12px;font-size:20px;line-height:1.55;opacity:1}
+  #hiddenGameText b{font-size:22px;color:#ffd166}
+  #hiddenGameViewport{width:100%;max-height:calc(100dvh - 252px);overflow:auto;background:#fff;line-height:0;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+  #hiddenGameWrap{position:relative;width:100%;max-width:none;margin:0;border-radius:0;overflow:hidden;line-height:0;cursor:zoom-in}
+  #hiddenGameWrap.zoomed{width:185%;cursor:zoom-out}
+  #hiddenGameWrap img{width:100%;display:block;user-select:none;-webkit-user-drag:none}
+  #hiddenGameMsg{margin:12px 12px 8px;font-size:19px;font-weight:900;line-height:1.5;min-height:1.5em;opacity:1}
+  .hidden-game-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:0 12px}
+  .hidden-game-controls button{border:0;border-radius:14px;padding:14px 20px;font-family:inherit;font-size:17px;font-weight:950;cursor:pointer}
+  #hiddenGameRestart{background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#fff}
+  #hiddenGameZoom{background:#fff;color:#1d4ed8;border:2px solid #93c5fd}
+  @media(max-width:430px){
+    .hidden-game-fab{left:10px;padding:12px 15px;font-size:15px}
+    .hidden-game-title{font-size:25px}
+    #hiddenGameText{font-size:18px}
+    #hiddenGameText b{font-size:20px}
+    #hiddenGameViewport{max-height:calc(100dvh - 238px)}
+    #hiddenGameMsg{font-size:17px}
+    .hidden-game-controls button{flex:1 1 150px;padding:13px 12px;font-size:16px}
+  }
 </style>
 </head>
 <body>
@@ -221,16 +252,6 @@
     <h2 class="center" style="margin-top:24px;font-size:19px">카테고리별 상식퀴즈</h2>
     <p class="center" style="color:#cfc8ff;font-size:13px;margin-top:6px;line-height:1.6">전체 266문제 · 카테고리마다 38문제<br>원하는 카테고리를 누르면 바로 10문제가 나와요!</p>
     <div class="topics" id="topics"></div>
-    <div class="savecode" id="hiddenGameBox" style="text-align:center">
-      <div style="font-size:20px;font-weight:900;margin-bottom:6px">🔍 숨은그림찾기</div>
-      <p id="hiddenGameText" style="margin:4px 0 10px;line-height:1.6">그림 속에 숨은 물건 3개를 찾아 눌러 보세요!<br>다 찾으면 <b>+30점</b> (하루 1번)</p>
-      <div id="hiddenGameWrap" style="position:relative;max-width:560px;margin:0 auto;border-radius:14px;overflow:hidden;line-height:0">
-        <img src="hidden.jpg" alt="숨은그림찾기 그림" style="width:100%;display:block" draggable="false">
-        <div id="hiddenGameMarks" style="position:absolute;inset:0"></div>
-      </div>
-      <p id="hiddenGameMsg" style="margin:10px 0 4px;font-weight:800;min-height:1.4em"></p>
-      <button type="button" id="hiddenGameRestart" style="background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#fff;border:0;border-radius:12px;padding:11px 20px;font-weight:900;cursor:pointer">🔄 다른 물건 찾기</button>
-    </div>
     <div class="savecode commentbox" id="commentBox">
       <h2>💬 댓글</h2>
       <p class="comment-gate" id="commentGate">댓글을 불러오는 중이에요…</p>
@@ -286,6 +307,27 @@
   <div class="sponsor"><b>스폰서 슬롯</b>이 자리에 광고가 들어갈 예정이에요</div>
 </main>
 <footer>히나게임즈 · 히나퀴즈<br>© 2027 히나게임즈. 모든 콘텐츠의 무단 복제·배포를 금지합니다.</footer>
+    <div class="savecode" id="hiddenGameBox" role="dialog" aria-modal="true" aria-labelledby="hiddenGameTitle" aria-hidden="true">
+      <div class="hidden-game-panel">
+        <div class="hidden-game-head">
+          <div class="hidden-game-title" id="hiddenGameTitle">🔍 숨은그림찾기</div>
+          <button type="button" class="hidden-game-close" id="hiddenGameClose" aria-label="숨은그림찾기 닫기">×</button>
+        </div>
+        <p id="hiddenGameText">그림 속에 숨은 물건 3개를 찾아 눌러 보세요!<br>다 찾으면 <b>+30점</b> (하루 1번)</p>
+        <div id="hiddenGameViewport">
+          <div id="hiddenGameWrap">
+            <img src="hidden.jpg" alt="숨은그림찾기 그림" draggable="false">
+            <div id="hiddenGameMarks" style="position:absolute;inset:0"></div>
+          </div>
+        </div>
+        <p id="hiddenGameMsg" aria-live="polite"></p>
+        <div class="hidden-game-controls">
+          <button type="button" id="hiddenGameZoom">🔎 크게 보기</button>
+          <button type="button" id="hiddenGameRestart">🔄 다른 물건 찾기</button>
+        </div>
+      </div>
+    </div>
+<button type="button" class="hidden-game-fab" id="hiddenGameOpenBtn" aria-haspopup="dialog" aria-controls="hiddenGameBox">🔍 숨은그림찾기</button>
 
 <script src="questions.js"></script>
 <script>
@@ -1597,19 +1639,51 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
 </script>
 
 <script>
-// 숨은그림찾기: 물건 3개 찾기, 다 찾으면 하루 1번 +30점 (닉네임 없으면 플레이만)
+// 숨은그림찾기: 하단 버튼으로 전체 화면을 열고, 물건 3개를 찾으면 하루 1번 +30점 (닉네임 없으면 플레이만)
 (function(){
   var ITEMS=[["🐰","토끼",162,920],["🦆","오리",350,714],["🦋","나비",453,914],["🍄","버섯",48,872],["🏮","등불",176,373]];
-  var targets=[],found=new Set();
-  var wrap=document.getElementById('hiddenGameWrap'),marks=document.getElementById('hiddenGameMarks'),
-      text=document.getElementById('hiddenGameText'),msg=document.getElementById('hiddenGameMsg');
-  if(!wrap)return;
+  var targets=[],found=new Set(),downX=0,downY=0,bodyOverflow='';
+  var box=document.getElementById('hiddenGameBox'),viewport=document.getElementById('hiddenGameViewport'),
+      wrap=document.getElementById('hiddenGameWrap'),marks=document.getElementById('hiddenGameMarks'),
+      text=document.getElementById('hiddenGameText'),msg=document.getElementById('hiddenGameMsg'),
+      openBtn=document.getElementById('hiddenGameOpenBtn'),closeBtn=document.getElementById('hiddenGameClose'),
+      zoomBtn=document.getElementById('hiddenGameZoom');
+  if(!box||!viewport||!wrap||!openBtn)return;
+  function setZoom(zoomed){
+    wrap.classList.toggle('zoomed',zoomed);
+    zoomBtn.textContent=zoomed?'🔎 전체 그림 보기':'🔎 크게 보기';
+    zoomBtn.setAttribute('aria-pressed',zoomed?'true':'false');
+    if(!zoomed){viewport.scrollLeft=0;viewport.scrollTop=0;}
+  }
   function start(){
     targets=ITEMS.slice().sort(function(){return Math.random()-.5}).slice(0,3);
     found=new Set();marks.innerHTML='';msg.textContent='';
     text.innerHTML='찾아 보세요: <b>'+targets.map(function(o){return o[0]+' '+o[1]}).join(' · ')+'</b><br>다 찾으면 <b>+30점</b> (하루 1번)';
+    setZoom(false);
   }
-  wrap.addEventListener('pointerdown',function(ev){
+  function openGame(){
+    bodyOverflow=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    box.classList.add('open');
+    box.setAttribute('aria-hidden','false');
+    box.scrollTop=0;
+    closeBtn.focus();
+  }
+  function closeGame(){
+    box.classList.remove('open');
+    box.setAttribute('aria-hidden','true');
+    document.body.style.overflow=bodyOverflow;
+    openBtn.focus();
+  }
+  openBtn.addEventListener('click',openGame);
+  closeBtn.addEventListener('click',closeGame);
+  zoomBtn.addEventListener('click',function(){setZoom(!wrap.classList.contains('zoomed'));});
+  document.addEventListener('keydown',function(ev){
+    if(ev.key==='Escape'&&box.classList.contains('open'))closeGame();
+  });
+  wrap.addEventListener('pointerdown',function(ev){downX=ev.clientX;downY=ev.clientY;});
+  wrap.addEventListener('pointerup',function(ev){
+    if(Math.hypot(ev.clientX-downX,ev.clientY-downY)>10)return; // 확대 화면에서 끌어서 이동할 때는 찾은 것으로 처리하지 않음
     var r=wrap.getBoundingClientRect();if(!r.width)return;
     var x=(ev.clientX-r.left)/r.width*1000,y=(ev.clientY-r.top)/r.height*1000;
     var best=null,bd=1e9;
@@ -1617,7 +1691,7 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
     if(!best||bd>80||found.has(best[1]))return; // 반경 약 8%, 엉뚱한 곳은 아무 일 없음
     found.add(best[1]);
     var m=document.createElement('div');
-    m.style.cssText='position:absolute;left:'+(best[2]/10)+'%;top:'+(best[3]/10)+'%;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid #d40000;border-radius:50%;box-sizing:border-box;pointer-events:none';
+    m.style.cssText='position:absolute;left:'+(best[2]/10)+'%;top:'+(best[3]/10)+'%;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);border:5px solid #d40000;border-radius:50%;box-sizing:border-box;pointer-events:none';
     marks.appendChild(m);
     if(found.size<targets.length){msg.textContent='잘 찾았어요! '+(targets.length-found.size)+'개 남았어요.';return;}
     var r2=getRankData(),today=todayKey();
