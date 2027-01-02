@@ -1084,6 +1084,8 @@ function hasBadWord(text){
     return norms.some(n=>n&&wn.some(x=>x&&n.indexOf(x)>=0));
   });
 }
+function hasHinaWord(text){const low=String(text||'').toLowerCase().replace(/[^가-힣a-z0-9]/g,'');return low.indexOf('히나')>=0||low.indexOf('hina')>=0;}
+function isOperatorNick(nick){return ['히나툰','히나스터디','히나게임즈'].indexOf(normNick(nick))>=0;}
 function commentGateState(){
   const nick=lockedNick();
   const points=getRankData().points||0;
@@ -1232,6 +1234,7 @@ async function submitComment(parentId,replyInput,replyBtn){
   if(!text){status.textContent='댓글 내용을 적어 주세요!';input.focus();return;}
   if(text.length>200){status.textContent='댓글은 200자까지 쓸 수 있어요!';return;}
   if(hasBadWord(text)){status.textContent='욕설·비속어는 쓸 수 없어요!';return;}
+  if(hasHinaWord(text)&&!isOperatorNick(nick)){status.textContent='‘히나’가 들어간 댓글은 쓸 수 없어요!';return;}
   let lastAt=0;
   try{lastAt=Number(localStorage.getItem(COMMENT_COOLDOWN_KEY)||0)}catch(e){}
   const waitMs=30000-(Date.now()-lastAt);
@@ -1319,7 +1322,7 @@ function validateNick(nick){
   if(!/^[가-힣a-zA-Z0-9]{2,12}$/.test(nick)){alert('닉네임은 한글·영어·숫자 2~12자로 적어 주세요. 띄어쓰기와 특수문자는 안 돼요!');return false}
   const norm=normNick(nick),mine=normNick(lockedNick());
   if(mine&&mine!==norm){alert('닉네임은 시즌마다 한 사람당 1개만 만들 수 있어요! 이미 정한 닉네임으로 점수만 갱신해 주세요.');return false}
-  if(mine!==norm&&['히나게임즈','hinagames','운영자','관리자','admin'].some(w=>norm.indexOf(w)>=0)){alert('운영자 닉네임이라 사용할 수 없어요. 다른 닉네임을 적어 주세요!');return false}
+  if(mine!==norm&&['히나','hina','히나게임즈','hinagames','운영자','관리자','admin'].some(w=>norm.indexOf(w)>=0)){alert('운영자 닉네임이라 사용할 수 없어요. 다른 닉네임을 적어 주세요!');return false}
   return true;
 }
 function attendanceCalendarHTML(st){
@@ -1751,6 +1754,7 @@ function applySaveCode(parsed){
     +'\n지금 이 기기: '+saveCodeSummary(current)
     +'\n\n확인하면 이 기기 기록이 코드 기록으로 바뀌어요.');
   if(!ok){saveCodeStatus('이어하기를 취소했어요. 지금 기록은 그대로예요.');return false}
+  if(parsed.data.rank.rankNick&&normNick(parsed.data.rank.rankNick)!=='히나게임즈'&&hasHinaWord(parsed.data.rank.rankNick)){delete parsed.data.rank.rankNick;delete parsed.data.rank.rankNickSeason;try{localStorage.removeItem('hinaquiz_nick');localStorage.removeItem('hinaquiz_nick_season')}catch(e){}}
   saveJSON('hinaquiz_rank',parsed.data.rank);
   if(parsed.data.rank.rankNick){try{localStorage.setItem('hinaquiz_nick',parsed.data.rank.rankNick);localStorage.setItem('hinaquiz_nick_season',parsed.data.rank.rankNickSeason||seasonKey())}catch(e){}}
   saveJSON('hinaquiz_attendance',parsed.data.attendance);
