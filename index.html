@@ -219,7 +219,7 @@
 
   /* 숨은그림찾기: 재미모드 밑 버튼을 누르면 모바일 전체 화면으로 크게 표시 */
   body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-  .hidden-game-mode-btn{display:block;width:100%;margin-top:10px;border:0;border-radius:16px;padding:16px 10px;background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#fff;font-family:inherit;font-size:18px;font-weight:950;line-height:1.35;cursor:pointer;box-shadow:0 8px 24px rgba(37,99,235,.28);-webkit-tap-highlight-color:transparent}
+  .hidden-game-mode-btn{display:block;width:100%;height:100%;margin-top:0;border:0;border-radius:16px;padding:16px 10px;background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#fff;font-family:inherit;font-size:18px;font-weight:950;line-height:1.35;cursor:pointer;box-shadow:0 8px 24px rgba(37,99,235,.28);-webkit-tap-highlight-color:transparent}
   .hidden-game-mode-btn:active{transform:scale(.985)}
   .hidden-game-mode-btn small{display:block;margin-top:3px;font-size:12px;font-weight:800;color:#e0f2fe}
   #hiddenGameBox{display:none}
@@ -501,9 +501,9 @@ window.HinaGlobal={isKorean:isKorean,lang:uiLang,country:country,flagSVG:flagSVG
       <button class="modebtn daily" id="battleBtn">⚡ 오늘의 1분 상식 배틀<small id="battleNote">오늘의 문제 10개 · 문제당 6초 · 친구와 같은 문제</small></button>
       <button class="modebtn" id="listenBtn">🎧 듣고 고르기<small>문제를 듣고 답 맞히기</small></button>
       <button class="modebtn" id="clueBtn">🧩 설명 보고 맞히기<small>힌트 설명으로 답 찾기</small></button>
-      <button class="modebtn" id="wrongBtn" style="grid-column:1/-1">⚔️ 틀린 문제 복습전</button>
+      <button class="modebtn" id="wrongBtn">⚔️ 틀린 문제 복습전</button>
+      <button type="button" class="hidden-game-mode-btn" id="hiddenGameModeBtn" aria-haspopup="dialog" aria-controls="hiddenGameBox">🔍 숨은그림찾기<small>숨은 물건 5개 찾기 · 다 찾으면 +30점 (하루 1번)</small></button>
     </div>
-    <button type="button" class="hidden-game-mode-btn" id="hiddenGameModeBtn" aria-haspopup="dialog" aria-controls="hiddenGameBox">🔍 숨은그림찾기<small>숨은 물건 5개 찾기 · 다 찾으면 +30점 (하루 1번)</small></button>
     <h2 class="center" style="margin-top:24px;font-size:19px">카테고리별 상식퀴즈</h2>
     <p class="center" style="color:#cfc8ff;font-size:13px;margin-top:6px;line-height:1.6">전체 266문제 · 카테고리마다 38문제<br>원하는 카테고리를 누르면 바로 10문제가 나와요!</p>
     <div class="topics" id="topics"></div>
