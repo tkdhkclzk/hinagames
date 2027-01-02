@@ -199,6 +199,15 @@
   .hidden-game-close{position:absolute;top:0;right:12px;width:46px;height:46px;border:0;border-radius:50%;background:#fff;color:#2b1b4d;font-size:25px;font-weight:900;line-height:1;cursor:pointer}
   #hiddenGameText{margin:8px 12px 12px;font-size:20px;line-height:1.55;opacity:1}
   #hiddenGameText b{font-size:22px;color:#ffd166}
+
+  .hidden-target{display:inline-flex;align-items:center;gap:8px;vertical-align:middle;background:#fff;color:#24163f;border:3px solid #fff;border-radius:999px;padding:4px 15px 4px 4px;margin:4px;font-size:21px;font-weight:900;line-height:1.2;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+  .hidden-target-thumb{position:relative;flex:0 0 auto;width:60px;height:60px;border-radius:50%;border:3px solid #f59e0b;background-repeat:no-repeat;background-color:#e5e7eb;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}
+  .hidden-target-check{display:none;position:absolute;top:-7px;right:-7px;width:26px;height:26px;align-items:center;justify-content:center;background:#16a34a;color:#fff;border:3px solid #fff;border-radius:50%;font-size:17px;font-weight:950;line-height:1;box-shadow:0 2px 7px rgba(0,0,0,.35)}
+  .hidden-target.found{background:#16a34a;color:#fff;border-color:#bbf7d0}
+  .hidden-target.found .hidden-target-thumb{border-color:#fff;filter:saturate(.8)}
+  .hidden-target.found .hidden-target-check{display:flex}
+  .hidden-target.found .hidden-target-name{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:#fff}
+  @media(max-width:430px){.hidden-target{font-size:19px;padding-right:12px}.hidden-target-thumb{width:52px;height:52px}}
   #hiddenGameViewport{width:100%;max-height:calc(100dvh - 252px);overflow:auto;background:#fff;line-height:0;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
   #hiddenGameWrap{position:relative;width:100%;max-width:none;margin:0;border-radius:0;overflow:hidden;line-height:0;cursor:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2764%27%20height%3D%2764%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cline%20x1%3D%2763%27%20y1%3D%2763%27%20x2%3D%2789%27%20y2%3D%2789%27%20stroke%3D%27%232563eb%27%20stroke-width%3D%2715%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2742%27%20cy%3D%2742%27%20r%3D%2731%27%20fill%3D%27rgba%28255%2C255%2C255%2C0.28%29%27%20stroke%3D%27%232563eb%27%20stroke-width%3D%279%27%2F%3E%3Cpath%20d%3D%27M25%2031%20Q31%2020%2045%2019%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C255%2C255%2C0.95%29%27%20stroke-width%3D%276%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2742%27%20cy%3D%2742%27%20r%3D%273.5%27%20fill%3D%27%232563eb%27%2F%3E%3C%2Fsvg%3E") 27 27, zoom-in}
   #hiddenGameWrap.zoomed{width:185%;cursor:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2764%27%20height%3D%2764%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cline%20x1%3D%2763%27%20y1%3D%2763%27%20x2%3D%2789%27%20y2%3D%2789%27%20stroke%3D%27%232563eb%27%20stroke-width%3D%2715%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2742%27%20cy%3D%2742%27%20r%3D%2731%27%20fill%3D%27rgba%28255%2C255%2C255%2C0.28%29%27%20stroke%3D%27%232563eb%27%20stroke-width%3D%279%27%2F%3E%3Cpath%20d%3D%27M25%2031%20Q31%2020%2045%2019%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C255%2C255%2C0.95%29%27%20stroke-width%3D%276%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2742%27%20cy%3D%2742%27%20r%3D%273.5%27%20fill%3D%27%232563eb%27%2F%3E%3C%2Fsvg%3E") 27 27, zoom-in}
@@ -1677,11 +1686,20 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
     if(!ok){var xb=document.createElement('div');xb.className='hidden-game-x';xb.textContent='✕ 아니에요';xb.style.left=px+'%';xb.style.top=py+'%';marks.appendChild(xb);setTimeout(function(){xb.remove();},650);}
     setTimeout(function(){mag.remove();rip.remove();},650);
   }
+  function renderTargets(){
+    var src=SCENES[sceneIdx].src;
+    text.innerHTML='찾아 보세요:<br>'+targets.map(function(o){
+      var isFound=found.has(o[1]);
+      var px=Math.max(0,Math.min(100,(o[2]/10-7)/86*100));
+      var py=Math.max(0,Math.min(100,(o[3]/10-9.333)/81.333*100));
+      return '<span class="hidden-target'+(isFound?' found':'')+'" aria-label="'+o[1]+(isFound?' 찾음':'')+'"><span class="hidden-target-thumb" style="background-image:url('+src+');background-size:714.29% 535.71%;background-position:'+px.toFixed(2)+'% '+py.toFixed(2)+'%"><span class="hidden-target-check">✓</span></span><span class="hidden-target-name">'+o[1]+'</span>'+(isFound?'<span aria-hidden="true">✓</span>':'')+'</span>';
+    }).join('')+'<br>다 찾으면 <b>+30점</b> (하루 1번)';
+  }
   function start(){
     if(nextTimer){clearTimeout(nextTimer);nextTimer=null;}
     targets=SCENES[sceneIdx].items.slice().sort(function(){return Math.random()-.5}).slice(0,5);
     found=new Set();marks.innerHTML='';msg.textContent='';
-    text.innerHTML='찾아 보세요:<br>'+targets.map(function(o){return '<span style="display:inline-block;background:#fff;color:#24163f;border-radius:999px;padding:6px 14px;margin:4px;font-size:21px;font-weight:900">'+o[0]+' '+o[1]+'</span>'}).join('')+'<br>다 찾으면 <b>+30점</b> (하루 1번)';
+    renderTargets();
     setZoom(false);
   }
   function openGame(ev){
@@ -1714,7 +1732,7 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
     targets.forEach(function(o){var d=Math.hypot(x-o[2],(y-o[3])*r.width/r.height);if(d<bd){bd=d;best=o}});
     if(!best||bd>80||found.has(best[1])){fx(x/10,y/10,false);if(found.size<targets.length)msg.textContent='🔍 아니에요! 돋보기 가운데를 잘 맞춰 다시 찾아보세요.';return;}
     fx(x/10,y/10,true);
-    found.add(best[1]);
+    found.add(best[1]);renderTargets();
     var m=document.createElement('div');
     m.style.cssText='position:absolute;left:'+(best[2]/10)+'%;top:'+(best[3]/10)+'%;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);border:5px solid #d40000;border-radius:50%;box-sizing:border-box;pointer-events:none;box-shadow:0 0 0 3px rgba(255,255,255,.85),0 4px 14px rgba(0,0,0,.35)';
     m.innerHTML='<span style="position:absolute;top:-14%;right:-14%;width:42%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#16a34a;color:#fff;border:3px solid #fff;border-radius:50%;font-size:clamp(16px,4vw,30px);font-weight:950;line-height:1">✓</span><span style="position:absolute;left:50%;bottom:104%;transform:translateX(-50%);white-space:nowrap;background:#d40000;color:#fff;border:2px solid #fff;border-radius:99px;padding:3px 10px;font-size:clamp(14px,3.4vw,20px);font-weight:950;line-height:1.2">맞았어요!</span>';
