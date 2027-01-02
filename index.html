@@ -235,6 +235,206 @@
     .hidden-game-controls button{flex:1 1 150px;padding:13px 12px;font-size:16px}
   }
 </style>
+<script>
+/* Hina Global: 전세계 랭킹 국기 + 해외 접속 자동번역 (한국어 접속은 번역 없음) */
+(function(){
+'use strict';
+var LANGS=['en','ja','zh','es','fr','de','vi','th','id','tl'];
+var raw=(navigator.languages&&navigator.languages[0])||navigator.language||'en';
+var parts=String(raw).replace('_','-').split('-');
+var lang=(parts[0]||'en').toLowerCase(); if(lang==='fil')lang='tl';
+var region=''; for(var i=1;i<parts.length;i++){if(/^[A-Za-z]{2}$/.test(parts[i])){region=parts[i].toUpperCase();break;}}
+var isKorean=(lang==='ko'||region==='KR');
+var uiLang=isKorean?'ko':(LANGS.indexOf(lang)>=0?lang:'en');
+var LANG_COUNTRY={ko:'KR',ja:'JP',zh:'CN',es:'ES',fr:'FR',de:'DE',vi:'VN',th:'TH',id:'ID',tl:'PH',en:'US'};
+var country=region||LANG_COUNTRY[lang]||'US';
+try{localStorage.setItem('hina_country',country);}catch(e){}
+if(isKorean){
+  try{localStorage.setItem('hinaStudy_uiLang','ko');}catch(e){}
+  var st=document.createElement('style');st.textContent='#uiLangs{display:none!important}';(document.head||document.documentElement).appendChild(st);
+}else{
+  try{if(!localStorage.getItem('hinaStudy_uiLang')&&['en','ja','zh','es','fr','de','vi','th'].indexOf(uiLang)>=0)localStorage.setItem('hinaStudy_uiLang',uiLang);}catch(e){}
+  document.documentElement.lang=uiLang;
+}
+/* 국기 SVG (Windows에서 JP 글자로 깨지지 않게 그림으로) */
+function flagSVG(code){
+  code=String(code||'KR').toUpperCase(); if(!/^[A-Z]{2}$/.test(code))code='KR';
+  var H=function(c){return '<rect width="36" height="8" fill="'+c[0]+'"/><rect y="8" width="36" height="8" fill="'+c[1]+'"/><rect y="16" width="36" height="8" fill="'+c[2]+'"/>';};
+  var V=function(c){return '<rect width="12" height="24" fill="'+c[0]+'"/><rect x="12" width="12" height="24" fill="'+c[1]+'"/><rect x="24" width="12" height="24" fill="'+c[2]+'"/>';};
+  var inner='';
+  if(code==='JP')inner='<rect width="36" height="24" fill="#fff"/><circle cx="18" cy="12" r="6" fill="#bc002d"/>';
+  else if(code==='US'){inner='<rect width="36" height="24" fill="#fff"/>';for(var j=0;j<7;j++)inner+='<rect y="'+(j*3.7)+'" width="36" height="1.85" fill="#b22234"/>';inner+='<rect width="15" height="13" fill="#3c3b6e"/><g fill="#fff">';[2,6,10].forEach(function(y){[2.5,6,9.5,13].forEach(function(x){inner+='<circle cx="'+x+'" cy="'+y+'" r="1"/>';});});inner+='</g>';}
+  else if(code==='KR')inner='<rect width="36" height="24" fill="#fff"/><path d="M12 12a6 6 0 0 1 12 0z" fill="#cd2e3a"/><path d="M12 12a6 6 0 0 0 12 0z" fill="#0047a0"/><circle cx="15" cy="12" r="3" fill="#cd2e3a"/><circle cx="21" cy="12" r="3" fill="#0047a0"/><g stroke="#000" stroke-width="1.6"><path d="M3 4h6M3 7h6M3 10h6M27 14h6M27 17h6M27 20h6M27 4h2.5M30.5 4H33M27 7h6M27 10h2.5M30.5 10H33M3 14h2.5M6.5 14H9M3 17h6M3 20h2.5M6.5 20H9"/></g>';
+  else if(code==='TH')inner='<rect width="36" height="24" fill="#a51931"/><rect y="4" width="36" height="16" fill="#fff"/><rect y="8" width="36" height="8" fill="#2d2a4a"/>';
+  else if(code==='ID'||code==='MC')inner='<rect width="36" height="12" fill="#e70011"/><rect y="12" width="36" height="12" fill="#fff"/>';
+  else if(code==='VN')inner='<rect width="36" height="24" fill="#da251d"/><path d="M18 5l2.1 4.6 5 .5-3.7 3.4 1 4.9L18 15.9l-4.4 2.5 1-4.9-3.7-3.4 5-.5z" fill="#ff0"/>';
+  else if(code==='PH')inner='<rect width="36" height="12" fill="#0038a8"/><rect y="12" width="36" height="12" fill="#ce1126"/><path d="M0 0l16 12L0 24z" fill="#fff"/><circle cx="5.5" cy="12" r="2.6" fill="#fcd116"/>';
+  else if(code==='CN')inner='<rect width="36" height="24" fill="#de2910"/><path d="M8 3l1.2 2.7 3 .3-2.2 2 .7 2.9L8 9.4 5.3 10.9 6 8 3.8 6l3-.3z" fill="#ffde00"/>';
+  else if(code==='TW')inner='<rect width="36" height="24" fill="#fe0000"/><rect width="18" height="12" fill="#000095"/><circle cx="9" cy="6" r="3.4" fill="#fff"/>';
+  else if(code==='HK')inner='<rect width="36" height="24" fill="#de2910"/><circle cx="18" cy="12" r="5" fill="#fff"/>';
+  else if(code==='SG')inner='<rect width="36" height="12" fill="#ef3340"/><rect y="12" width="36" height="12" fill="#fff"/><circle cx="8" cy="6" r="3.6" fill="#fff"/><circle cx="9.6" cy="6" r="3.2" fill="#ef3340"/>';
+  else if(code==='MY')inner='<rect width="36" height="24" fill="#fff"/>'+[0,1,2,3].map(function(k){return '<rect y="'+(k*6.86)+'" width="36" height="3.43" fill="#cc0001"/>';}).join('')+'<rect width="18" height="13.7" fill="#010066"/><circle cx="7" cy="7" r="3.4" fill="#fc0"/><circle cx="8.6" cy="7" r="3" fill="#010066"/>';
+  else if(code==='GB')inner='<rect width="36" height="24" fill="#012169"/><path d="M0 0l36 24M36 0L0 24" stroke="#fff" stroke-width="5"/><path d="M0 0l36 24M36 0L0 24" stroke="#C8102E" stroke-width="2"/><path d="M18 0v24M0 12h36" stroke="#fff" stroke-width="8"/><path d="M18 0v24M0 12h36" stroke="#C8102E" stroke-width="4.8"/>';
+  else if(code==='CA')inner='<rect width="36" height="24" fill="#fff"/><rect width="9" height="24" fill="#d80621"/><rect x="27" width="9" height="24" fill="#d80621"/><path d="M18 5l2 4 4-1-2.5 3.5L25 15l-5-1v5h-4v-5l-5 1 3.5-3.5L12 8l4 1z" fill="#d80621"/>';
+  else if(code==='AU'||code==='NZ')inner='<rect width="36" height="24" fill="#00247d"/><circle cx="9" cy="18" r="2.6" fill="#fff"/><g fill="#fff"><circle cx="27" cy="5" r="1.5"/><circle cx="30" cy="11" r="1.5"/><circle cx="26" cy="16" r="1.5"/><circle cx="29" cy="20" r="1.5"/></g>';
+  else if(code==='IN')inner=H(['#f93','#fff','#138808'])+'<circle cx="18" cy="12" r="3" fill="none" stroke="#000080" stroke-width="1.4"/>';
+  else if(code==='BR')inner='<rect width="36" height="24" fill="#009739"/><path d="M18 2l15 10-15 10L3 12z" fill="#fedd00"/><circle cx="18" cy="12" r="5" fill="#012169"/>';
+  else if(code==='MX')inner=V(['#006847','#fff','#ce1126'])+'<circle cx="18" cy="12" r="2.6" fill="#8c6a2f"/>';
+  else if(code==='ES')inner='<rect width="36" height="24" fill="#f1bf00"/><rect width="36" height="6" fill="#aa151b"/><rect y="18" width="36" height="6" fill="#aa151b"/>';
+  else if(code==='FR')inner=V(['#0055a4','#fff','#ef4135']);
+  else if(code==='IT')inner=V(['#009246','#fff','#ce2b37']);
+  else if(code==='DE')inner=H(['#000','#dd0000','#ffce00']);
+  else if(code==='NL')inner=H(['#ae1c28','#fff','#21468b']);
+  else if(code==='RU')inner=H(['#fff','#0039a6','#d52b1e']);
+  else if(code==='UA')inner='<rect width="36" height="12" fill="#005bbb"/><rect y="12" width="36" height="12" fill="#ffd500"/>';
+  else if(code==='PL')inner='<rect width="36" height="12" fill="#fff"/><rect y="12" width="36" height="12" fill="#dc143c"/>';
+  else if(code==='SE')inner='<rect width="36" height="24" fill="#006aa7"/><path d="M11 0v24M0 12h36" stroke="#fecc00" stroke-width="5"/>';
+  else if(code==='NO')inner='<rect width="36" height="24" fill="#ba0c2f"/><path d="M11 0v24M0 12h36" stroke="#fff" stroke-width="7"/><path d="M11 0v24M0 12h36" stroke="#00205b" stroke-width="3.6"/>';
+  else if(code==='TR')inner='<rect width="36" height="24" fill="#e30a17"/><circle cx="14" cy="12" r="6" fill="#fff"/><circle cx="16" cy="12" r="4.8" fill="#e30a17"/>';
+  else if(code==='SA')inner='<rect width="36" height="24" fill="#165d31"/><rect x="8" y="9" width="20" height="3" fill="#fff"/><rect x="10" y="15" width="16" height="1.6" fill="#fff"/>';
+  else if(code==='AE')inner=H(['#00732f','#fff','#000'])+'<rect width="11" height="24" fill="#ff0000"/>';
+  else inner='<rect width="36" height="24" fill="#2563eb"/><circle cx="18" cy="12" r="7" fill="none" stroke="#fff" stroke-width="2"/><path d="M11 12h14M18 5c3 3.5 3 10.5 0 14M18 5c-3 3.5-3 10.5 0 14" fill="none" stroke="#fff" stroke-width="1.6"/>';
+  var name=code; try{name=new Intl.DisplayNames([uiLang],{type:'region'}).of(code)||code;}catch(e){}
+  return '<svg width="36" height="24" viewBox="0 0 36 24" role="img" aria-label="'+name+'" title="'+name+'" style="display:block;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.25)"><title>'+name+'</title>'+inner+'</svg>';
+}
+function flagSpan(code,small){
+  return '<span class="hina-flag" style="flex:0 0 auto;line-height:0;display:inline-flex;vertical-align:middle'+(small?';transform:scale(.78);transform-origin:left center;margin-right:-6px':'')+'">'+flagSVG(code)+'</span>';
+}
+/* 번역 사전: [en,ja,zh,es,fr,de,vi,th,id,tl] */
+var D={
+'히나툰 출석체크':['Hinatoon Daily Check-in','ヒナトゥーン出席チェック','Hinatoon 每日签到','Registro diario de Hinatoon','Pointage quotidien Hinatoon','Hinatoon Tages-Check-in','Điểm danh Hinatoon','เช็กอิน Hinatoon','Check-in Hinatoon','Check-in ng Hinatoon'],
+'히나툰 전체읽기':['Read Hinatoon','ヒナトゥーン全話読み','阅读 Hinatoon','Leer Hinatoon','Lire Hinatoon','Hinatoon lesen','Đọc Hinatoon','อ่าน Hinatoon','Baca Hinatoon','Basahin ang Hinatoon'],
+'히나툰 홈으로':['Hinatoon Home','ヒナトゥーンホームへ','Hinatoon 主页','Inicio de Hinatoon','Accueil Hinatoon','Hinatoon Startseite','Trang chủ Hinatoon','หน้าแรก Hinatoon','Beranda Hinatoon','Home ng Hinatoon'],
+'히나툰 블로그로 돌아가기':['Back to Hinatoon blog','ヒナトゥーンブログへ戻る','返回 Hinatoon 博客','Volver al blog de Hinatoon','Retour au blog Hinatoon','Zurück zum Hinatoon-Blog','Về blog Hinatoon','กลับไปบล็อก Hinatoon','Kembali ke blog Hinatoon','Bumalik sa blog ng Hinatoon'],
+'작가 · 히나툰':['Author · Hinatoon','作家・ヒナトゥーン','作者 · Hinatoon','Autora · Hinatoon','Auteure · Hinatoon','Autorin · Hinatoon','Tác giả · Hinatoon','นักเขียน · Hinatoon','Penulis · Hinatoon','May-akda · Hinatoon'],
+'운영자 · 히나스터디':['Operator · Hina Study','運営者・ヒナスタディ','运营者 · Hina Study','Operador · Hina Study','Opérateur · Hina Study','Betreiber · Hina Study','Quản trị · Hina Study','ผู้ดูแล · Hina Study','Operator · Hina Study','Operator · Hina Study'],
+'운영자 · 히나게임즈':['Operator · Hina Games','運営者・ヒナゲームズ','运营者 · Hina Games','Operador · Hina Games','Opérateur · Hina Games','Betreiber · Hina Games','Quản trị · Hina Games','ผู้ดูแล · Hina Games','Operator · Hina Games','Operator · Hina Games'],
+'히나스터디':['Hina Study','ヒナスタディ','Hina Study','Hina Study','Hina Study','Hina Study','Hina Study','Hina Study','Hina Study','Hina Study'],
+'히나게임즈':['Hina Games','ヒナゲームズ','Hina Games','Hina Games','Hina Games','Hina Games','Hina Games','Hina Games','Hina Games','Hina Games'],
+'히나툰':['Hinatoon','ヒナトゥーン','Hinatoon','Hinatoon','Hinatoon','Hinatoon','Hinatoon','Hinatoon','Hinatoon','Hinatoon'],
+'매일 출석하고 계급을 올려봐!':['Check in daily and climb the ranks!','毎日出席して階級を上げよう！','每天签到，提升等级！','¡Regístrate cada día y sube de rango!','Reviens chaque jour et monte en grade !','Checke täglich ein und steige im Rang auf!','Điểm danh mỗi ngày và thăng hạng!','เช็กอินทุกวันและเลื่อนขั้น!','Check-in tiap hari dan naik peringkat!','Mag-check-in araw-araw at umakyat ng ranggo!'],
+'시즌 랭킹 TOP 10':['Season Ranking TOP 10','シーズンランキング TOP 10','赛季排行榜 TOP 10','Ranking de temporada TOP 10','Classement de saison TOP 10','Saison-Rangliste TOP 10','Bảng xếp hạng mùa TOP 10','อันดับประจำซีซัน TOP 10','Peringkat Musim TOP 10','Ranking ng Season TOP 10'],
+'시즌 랭킹':['Season Ranking','シーズンランキング','赛季排行榜','Ranking de temporada','Classement de saison','Saison-Rangliste','Bảng xếp hạng mùa','อันดับประจำซีซัน','Peringkat Musim','Ranking ng Season'],
+'오늘 올리면 내일부터 보여':['Points posted today appear tomorrow','今日のポイントは明日表示されます','今天的分数明天显示','Los puntos de hoy aparecen mañana','Les points du jour apparaissent demain','Heutige Punkte erscheinen morgen','Điểm hôm nay sẽ hiện vào ngày mai','คะแนนวันนี้จะแสดงพรุ่งนี้','Poin hari ini tampil besok','Lalabas bukas ang puntos ngayon'],
+'랭킹을 불러오는 중이야…':['Loading ranking…','ランキングを読み込み中…','正在加载排行榜…','Cargando ranking…','Chargement du classement…','Rangliste wird geladen…','Đang tải bảng xếp hạng…','กำลังโหลดอันดับ…','Memuat peringkat…','Nilo-load ang ranking…'],
+'랭킹을 불러오는 중이에요…':['Loading ranking…','ランキングを読み込み中…','正在加载排行榜…','Cargando ranking…','Chargement du classement…','Rangliste wird geladen…','Đang tải bảng xếp hạng…','กำลังโหลดอันดับ…','Memuat peringkat…','Nilo-load ang ranking…'],
+'랭킹 100위까지 보기':['Show up to rank 100','100位まで見る','查看前100名','Ver hasta el puesto 100','Voir jusqu’au rang 100','Bis Rang 100 anzeigen','Xem đến hạng 100','ดูถึงอันดับ 100','Lihat hingga peringkat 100','Ipakita hanggang rank 100'],
+'TOP 10만 보기':['Show TOP 10 only','TOP 10だけ見る','仅查看前10名','Ver solo TOP 10','Voir TOP 10 uniquement','Nur TOP 10 anzeigen','Chỉ xem TOP 10','ดูเฉพาะ TOP 10','Lihat TOP 10 saja','TOP 10 lang'],
+'아직 순위가 없어. 오늘 올리면 내일부터 보여!':['No ranking yet. Points posted today appear tomorrow!','まだ順位がありません。今日のポイントは明日表示されます！','暂无排名。今天的分数明天显示！','Aún no hay ranking. ¡Los puntos de hoy aparecen mañana!','Pas encore de classement. Les points du jour apparaissent demain !','Noch keine Rangliste. Heutige Punkte erscheinen morgen!','Chưa có xếp hạng. Điểm hôm nay sẽ hiện vào ngày mai!','ยังไม่มีอันดับ คะแนนวันนี้จะแสดงพรุ่งนี้!','Belum ada peringkat. Poin hari ini tampil besok!','Wala pang ranking. Lalabas bukas ang puntos ngayon!'],
+'아직 순위가 없어요. 오늘 올리면 내일부터 보여요!':['No ranking yet. Points posted today appear tomorrow!','まだ順位がありません。今日のポイントは明日表示されます！','暂无排名。今天的分数明天显示！','Aún no hay ranking. ¡Los puntos de hoy aparecen mañana!','Pas encore de classement. Les points du jour apparaissent demain !','Noch keine Rangliste. Heutige Punkte erscheinen morgen!','Chưa có xếp hạng. Điểm hôm nay sẽ hiện vào ngày mai!','ยังไม่มีอันดับ คะแนนวันนี้จะแสดงพรุ่งนี้!','Belum ada peringkat. Poin hari ini tampil besok!','Wala pang ranking. Lalabas bukas ang puntos ngayon!'],
+'닉네임을 정해야 포인트를 받을 수 있어!':['Set a nickname to earn points!','ニックネームを設定するとポイントがもらえます！','设置昵称才能获得分数！','¡Elige un apodo para ganar puntos!','Choisis un pseudo pour gagner des points !','Wähle einen Nicknamen, um Punkte zu erhalten!','Đặt biệt danh để nhận điểm!','ตั้งชื่อเล่นเพื่อรับคะแนน!','Atur nama panggilan untuk dapat poin!','Magtakda ng nickname para makakuha ng puntos!'],
+'닉네임을 정해야 포인트를 받을 수 있어요!':['Set a nickname to earn points!','ニックネームを設定するとポイントがもらえます！','设置昵称才能获得分数！','¡Elige un apodo para ganar puntos!','Choisis un pseudo pour gagner des points !','Wähle einen Nicknamen, um Punkte zu erhalten!','Đặt biệt danh để nhận điểm!','ตั้งชื่อเล่นเพื่อรับคะแนน!','Atur nama panggilan untuk dapat poin!','Magtakda ng nickname para makakuha ng puntos!'],
+'출석하면 랭킹에':['Check in to join the ranking','出席するとランキングに','签到即可进入排行榜','Regístrate para entrar al ranking','Reviens pour entrer au classement','Checke ein, um in die Rangliste zu kommen','Điểm danh để vào bảng xếp hạng','เช็กอินเพื่อเข้าอันดับ','Check-in untuk masuk peringkat','Mag-check-in para pumasok sa ranking'],
+'자동으로 올라가고, 포인트를 받을 때마다 자동 반영돼.':['automatically, and every point updates automatically.','自動で載り、ポイントごとに自動反映されます。','自动上榜，每次得分都会自动更新。','automáticamente, y cada punto se actualiza solo.','automatiquement, et chaque point se met à jour tout seul.','automatisch, und jeder Punkt wird automatisch aktualisiert.','tự động, và mỗi điểm đều tự cập nhật.','โดยอัตโนมัติ และทุกคะแนนจะอัปเดตอัตโนมัติ','otomatis, dan setiap poin diperbarui otomatis.','nang awtomatiko, at awtomatikong nag-a-update ang bawat puntos.'],
+'자동으로':['automatically','自動で','自动','automáticamente','automatiquement','automatisch','tự động','อัตโนมัติ','otomatis','awtomatiko'],
+'오늘 출석하기':['Check in today','今日出席する','今日签到','Registrarse hoy','Pointage du jour','Heute einchecken','Điểm danh hôm nay','เช็กอินวันนี้','Check-in hari ini','Mag-check-in ngayon'],
+'오늘 출석 완료! 내일 또 와줘':['Checked in today! Come back tomorrow','今日の出席完了！明日も来てね','今日已签到！明天再来','¡Registro de hoy completo! Vuelve mañana','Pointage du jour terminé ! Reviens demain','Heute eingecheckt! Komm morgen wieder','Đã điểm danh hôm nay! Mai quay lại nhé','เช็กอินวันนี้แล้ว! พรุ่งนี้มาอีกนะ','Sudah check-in hari ini! Kembali besok','Naka-check-in na ngayon! Balik bukas'],
+'달력 오늘 날짜를 눌러도 돼':['or tap today on the calendar','カレンダーの今日を押してもOK','也可以点击日历上的今天','o toca hoy en el calendario','ou touche aujourd’hui dans le calendrier','oder tippe im Kalender auf heute','hoặc chạm vào hôm nay trên lịch','หรือแตะวันนี้ในปฏิทิน','atau ketuk hari ini di kalender','o i-tap ang ngayon sa kalendaryo'],
+'출석달력':['Check-in calendar','出席カレンダー','签到日历','Calendario de registro','Calendrier de pointage','Check-in-Kalender','Lịch điểm danh','ปฏิทินเช็กอิน','Kalender check-in','Kalendaryo ng check-in'],
+'포인트':['points','ポイント','分数','puntos','points','Punkte','điểm','คะแนน','poin','puntos'],
+'다음 레벨까지':['To next level','次のレベルまで','距下一级','Para el siguiente nivel','Niveau suivant dans','Bis zum nächsten Level','Đến cấp tiếp theo','ถึงเลเวลถัดไป','Ke level berikutnya','Sa susunod na level'],
+'연속':['streak','連続','连续','racha','série','Serie','chuỗi','ต่อเนื่อง','beruntun','sunod-sunod'],
+'친구에게 공유':['Share with friends','友達にシェア','分享给朋友','Compartir con amigos','Partager avec des amis','Mit Freunden teilen','Chia sẻ với bạn bè','แชร์ให้เพื่อน','Bagikan ke teman','I-share sa kaibigan'],
+'공유를 완료하면 하루 한 번':['Complete sharing once a day for','シェア完了で1日1回','完成分享每天一次得','Completa al compartir una vez al día','Partage terminé une fois par jour pour','Teilen einmal täglich für','Hoàn tất chia sẻ mỗi ngày một lần để nhận','แชร์สำเร็จวันละครั้งรับ','Selesaikan berbagi sekali sehari untuk','Kumpletuhin ang pag-share minsan sa isang araw para sa'],
+'공유하고':['Share and get','シェアして','分享得','Comparte y gana','Partage et gagne','Teilen und erhalten','Chia sẻ để nhận','แชร์เพื่อรับ','Bagikan dan dapat','I-share at makakuha'],
+'오늘 공유 완료!':['Shared today!','今日のシェア完了！','今天已分享！','¡Compartido hoy!','Partagé aujourd’hui !','Heute geteilt!','Đã chia sẻ hôm nay!','แชร์วันนี้แล้ว!','Sudah dibagikan hari ini!','Na-share na ngayon!'],
+'회차 포인트':['Episode points','話数ポイント','章节分数','Puntos por episodio','Points par épisode','Episodenpunkte','Điểm tập truyện','คะแนนตอน','Poin episode','Puntos ng episode'],
+'읽기':['Read','読む','阅读','Leer','Lire','Lesen','Đọc','อ่าน','Baca','Basahin'],
+'완료':['Done','完了','完成','Listo','Terminé','Fertig','Xong','เสร็จ','Selesai','Tapos'],
+'댓글 달기':['Post comment','コメントする','发表评论','Comentar','Commenter','Kommentieren','Đăng bình luận','โพสต์ความคิดเห็น','Kirim komentar','Mag-comment'],
+'답글 달기':['Reply','返信する','回复','Responder','Répondre','Antworten','Trả lời','ตอบกลับ','Balas','Sumagot'],
+'댓글':['Comments','コメント','评论','Comentarios','Commentaires','Kommentare','Bình luận','ความคิดเห็น','Komentar','Mga comment'],
+'확인':['OK','確認','确认','Aceptar','OK','OK','OK','ตกลง','OK','OK'],
+'홈으로':['Home','ホームへ','主页','Inicio','Accueil','Startseite','Trang chủ','หน้าแรก','Beranda','Home'],
+'출석체크하고':['Check in and get','出席チェックして','签到得','Regístrate y gana','Pointe et gagne','Einchecken und erhalten','Điểm danh để nhận','เช็กอินเพื่อรับ','Check-in dan dapat','Mag-check-in at makakuha'],
+'받기':['get','もらう','领取','ganar','gagner','erhalten','nhận','รับ','dapat','makakuha'],
+'보기':['View','見る','查看','Ver','Voir','Ansehen','Xem','ดู','Lihat','Tingnan'],
+'무단 복제·저장·재배포를 금지합니다':['Unauthorized copying, saving, or redistribution is prohibited','無断複製・保存・再配布を禁止します','禁止未经授权复制、保存或再分发','Se prohíbe copiar, guardar o redistribuir sin autorización','Copie, sauvegarde ou redistribution non autorisée interdite','Unbefugtes Kopieren, Speichern oder Weiterverbreiten verboten','Cấm sao chép, lưu trữ hoặc phân phối lại trái phép','ห้ามคัดลอก บันทึก หรือเผยแพร่ต่อโดยไม่ได้รับอนุญาต','Dilarang menyalin, menyimpan, atau menyebarkan tanpa izin','Bawal ang hindi awtorisadong pagkopya, pag-save, o muling pamamahagi'],
+'계급 배지 그림의 무단 복제·저장·재배포를 금지합니다':['Unauthorized copying, saving, or redistribution of rank badge art is prohibited','階級バッジ画像の無断複製・保存・再配布を禁止します','禁止未经授权复制、保存或再分发等级徽章图','Se prohíbe copiar, guardar o redistribuir el arte de insignias sin autorización','Copie, sauvegarde ou redistribution non autorisée des badges interdite','Unbefugtes Kopieren, Speichern oder Weiterverbreiten der Rangabzeichen verboten','Cấm sao chép, lưu trữ hoặc phân phối lại hình huy hiệu trái phép','ห้ามคัดลอก บันทึก หรือเผยแพร่ภาพตราขั้นโดยไม่ได้รับอนุญาต','Dilarang menyalin, menyimpan, atau menyebarkan gambar lencana peringkat tanpa izin','Bawal ang hindi awtorisadong pagkopya, pag-save, o muling pamamahagi ng rank badge art'],
+'해골':['Skull','スカル','骷髅','Calavera','Crâne','Schädel','Đầu lâu','กะโหลก','Tengkorak','Bungo'],
+'별':['Star','星','星','Estrella','Étoile','Stern','Sao','ดาว','Bintang','Bituin'],
+'달':['Moon','月','月','Luna','Lune','Mond','Trăng','พระจันทร์','Bulan','Buwan'],
+'동관':['Bronze Crown','銅冠','铜冠','Corona de bronce','Couronne de bronze','Bronzekrone','Vương miện đồng','มงกุฎทองแดง','Mahkota Perunggu','Koronang Tanso'],
+'은관':['Silver Crown','銀冠','银冠','Corona de plata','Couronne d’argent','Silberkrone','Vương miện bạc','มงกุฎเงิน','Mahkota Perak','Koronang Pilak'],
+'금관':['Gold Crown','金冠','金冠','Corona de oro','Couronne d’or','Goldkrone','Vương miện vàng','มงกุฎทอง','Mahkota Emas','Koronang Ginto'],
+'3봉왕관':['Triple Crown','三峰王冠','三峰王冠','Triple corona','Triple couronne','Dreifachkrone','Vương miện ba đỉnh','มงกุฎสามยอด','Mahkota Tiga Puncak','Tatlong Korona'],
+'작가':['Author','作家','作者','Autora','Auteure','Autorin','Tác giả','นักเขียน','Penulis','May-akda'],
+'운영자':['Operator','運営者','运营者','Operador','Opérateur','Betreiber','Quản trị','ผู้ดูแล','Operator','Operator'],
+'현재':['current','現在','当前','actual','actuel','aktuell','hiện tại','ปัจจุบัน','saat ini','kasalukuyan'],
+'예상':['expected','予想','预计','estimado','prévu','erwartet','dự kiến','คาดว่า','perkiraan','tinataya'],
+'내일 반영':['reflected tomorrow','明日反映','明天更新','se refleja mañana','reflété demain','wird morgen übernommen','cập nhật ngày mai','อัปเดตพรุ่งนี้','diperbarui besok','magre-reflect bukas'],
+'지난 시즌 기록':['Last season record','前シーズン記録','上赛季记录','Registro de la temporada pasada','Record de la saison passée','Letzte Saison','Kỷ lục mùa trước','บันทึกซีซันก่อน','Rekor musim lalu','Record ng nakaraang season'],
+'지난 시즌 명예 기록':['Last season honor record','前シーズン名誉記録','上赛季荣誉记录','Registro de honor de la temporada pasada','Record d’honneur de la saison passée','Ehrenrekord der letzten Saison','Kỷ lục vinh danh mùa trước','บันทึกเกียรติซีซันก่อน','Rekor kehormatan musim lalu','Honor record ng nakaraang season'],
+'최고 계급 달성! 축하해!':['Highest rank reached! Congratulations!','最高階級達成！おめでとう！','已达最高等级！恭喜！','¡Rango máximo alcanzado! ¡Felicidades!','Grade maximal atteint ! Félicitations !','Höchster Rang erreicht! Glückwunsch!','Đã đạt hạng cao nhất! Chúc mừng!','ถึงขั้นสูงสุดแล้ว! ยินดีด้วย!','Peringkat tertinggi tercapai! Selamat!','Naabot ang pinakamataas na ranggo! Congrats!'],
+'닉네임을 먼저 입력해줘':['Enter a nickname first','ニックネームを先に入力してね','请先输入昵称','Ingresa primero un apodo','Entre d’abord un pseudo','Gib zuerst einen Nicknamen ein','Nhập biệt danh trước','กรอกชื่อเล่นก่อน','Masukkan nama panggilan dulu','Ilagay muna ang nickname'],
+'닉네임을 먼저 입력해 주세요':['Enter a nickname first','ニックネームを先に入力してください','请先输入昵称','Ingresa primero un apodo','Entre d’abord un pseudo','Gib zuerst einen Nicknamen ein','Nhập biệt danh trước','กรอกชื่อเล่นก่อน','Masukkan nama panggilan dulu','Ilagay muna ang nickname'],
+'닉네임 (예: 웹툰러버)':['Nickname (e.g. WebtoonLover)','ニックネーム（例：WebtoonLover）','昵称（例：WebtoonLover）','Apodo (ej. WebtoonLover)','Pseudo (ex. WebtoonLover)','Nickname (z. B. WebtoonLover)','Biệt danh (VD: WebtoonLover)','ชื่อเล่น (เช่น WebtoonLover)','Nama panggilan (mis. WebtoonLover)','Nickname (hal. WebtoonLover)'],
+'닉네임을 먼저 입력해줘 (한글·영어·숫자 2~12자)':['Enter a nickname first (Korean/English/numbers, 2–12 chars)','ニックネームを先に入力してね（韓国語・英語・数字 2〜12文字）','请先输入昵称（韩文/英文/数字，2–12字）','Ingresa un apodo (coreano/inglés/números, 2–12)','Entre un pseudo (coréen/anglais/chiffres, 2–12)','Gib einen Nicknamen ein (Koreanisch/Englisch/Zahlen, 2–12)','Nhập biệt danh trước (Hàn/Anh/số, 2–12 ký tự)','กรอกชื่อเล่นก่อน (เกาหลี/อังกฤษ/ตัวเลข 2–12 ตัว)','Masukkan nama panggilan dulu (Korea/Inggris/angka, 2–12)','Ilagay muna ang nickname (Korean/English/numero, 2–12)'],
+'댓글을 적어줘 (최대 300자)':['Write a comment (max 300 chars)','コメントを書いてね（最大300文字）','写评论（最多300字）','Escribe un comentario (máx. 300)','Écris un commentaire (300 max)','Schreibe einen Kommentar (max. 300)','Viết bình luận (tối đa 300 ký tự)','เขียนความคิดเห็น (สูงสุด 300 ตัว)','Tulis komentar (maks 300)','Mag-comment (max 300)'],
+'히나퀴즈':['Hina Quiz','ヒナクイズ','Hina Quiz','Hina Quiz','Hina Quiz','Hina Quiz','Hina Quiz','Hina Quiz','Hina Quiz','Hina Quiz'],
+'재미 모드':['Fun modes','楽しいモード','趣味模式','Modos divertidos','Modes amusants','Spaßmodi','Chế độ vui','โหมดสนุก','Mode seru','Fun modes'],
+'카테고리별 상식퀴즈':['Trivia by category','カテゴリー別クイズ','按类别答题','Trivia por categoría','Quiz par catégorie','Quiz nach Kategorie','Đố vui theo chủ đề','ควิซตามหมวด','Kuis per kategori','Trivia ayon sa kategorya'],
+'상식퀴즈':['Trivia Quiz','常識クイズ','常识问答','Trivia','Quiz culture','Quiz','Đố vui kiến thức','ควิซความรู้','Kuis pengetahuan','Trivia Quiz'],
+'언어퀴즈':['Language Quiz','言語クイズ','语言问答','Quiz de idiomas','Quiz de langues','Sprachquiz','Đố vui ngôn ngữ','ควิซภาษา','Kuis bahasa','Language Quiz']
+};
+var idx=LANGS.indexOf(uiLang);
+function translateText(s){
+  if(isKorean||!s||!/[\uac00-\ud7a3]/.test(s))return s;
+  var out=String(s);
+  Object.keys(D).sort(function(a,b){return b.length-a.length;}).forEach(function(k){
+    if(out.indexOf(k)>=0)out=out.split(k).join(D[k][idx]);
+  });
+  out=out.replace(/(\d+)위/g,function(m,n){return uiLang==='ja'?n+'位':uiLang==='zh'?'第'+n+'名':'#'+n;});
+  out=out.replace(/([\d,]+)점/g,function(m,n){return n+(uiLang==='ja'||uiLang==='zh'?'':' ')+(uiLang==='ja'?'点':uiLang==='zh'?'分':uiLang==='th'?'คะแนน':uiLang==='vi'?'điểm':uiLang==='id'?'poin':uiLang==='tl'?'puntos':uiLang==='es'?'puntos':uiLang==='fr'?'points':uiLang==='de'?'Punkte':'pts');});
+  out=out.replace(/(\d+)일/g,function(m,n){return n+(uiLang==='ja'?'日':uiLang==='zh'?'天':uiLang==='th'?' วัน':uiLang==='vi'?' ngày':uiLang==='id'?' hari':uiLang==='tl'?' araw':' days');});
+  out=out.replace(/(\d+)년\s*(\d+)월/g,'$1-$2');
+  out=out.replace(/(\d+)화/g,function(m,n){return uiLang==='ja'?'第'+n+'話':uiLang==='zh'?'第'+n+'话':'Ep. '+n;});
+  return out;
+}
+function rankName(name){return isKorean?name:translateText(name);}
+function pointsText(n){return Number(n||0).toLocaleString()+(isKorean?'점':(uiLang==='ja'||uiLang==='zh'?'':' ')+(uiLang==='ja'?'点':uiLang==='zh'?'分':uiLang==='th'?'คะแนน':uiLang==='vi'?'điểm':uiLang==='id'?'poin':uiLang==='tl'?'puntos':uiLang==='es'?'puntos':uiLang==='fr'?'points':uiLang==='de'?'Punkte':'pts'));}
+function rankText(n){return isKorean?n+'위':(uiLang==='ja'?n+'位':uiLang==='zh'?'第'+n+'名':'#'+n);}
+function translateNode(root){
+  if(isKorean||!root)return;
+  if(root.nodeType===3){var v=translateText(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v;return;}
+  if(root.nodeType!==1)return;
+  if(root.closest&&root.closest('#question,#choices,#explain,.comment-text,.htc-text,#hiddenGameText,script,style,textarea,[data-no-translate]'))return;
+  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+    var p=n.parentElement;if(!p)return NodeFilter.FILTER_REJECT;
+    if(p.closest('#question,#choices,#explain,.comment-text,.htc-text,#hiddenGameText,script,style,textarea,[data-no-translate]'))return NodeFilter.FILTER_REJECT;
+    return /[\uac00-\ud7a3]/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+  }});
+  var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(function(n){var v=translateText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;});
+  root.querySelectorAll&&root.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(function(el){el.placeholder=translateText(el.placeholder);});
+  if(root.placeholder)root.placeholder=translateText(root.placeholder);
+}
+function addOperatorFlag(){
+  document.querySelectorAll('.ht-operator,.study-operator,.games-operator').forEach(function(el){
+    if(el.querySelector('.hina-flag'))return;
+    el.style.display='flex';el.style.alignItems='center';el.style.justifyContent='center';el.style.gap='8px';
+    var s=document.createElement('span');s.innerHTML=flagSpan('KR');s.style.marginLeft='auto';el.appendChild(s.firstChild);
+  });
+}
+function init(){
+  addOperatorFlag();
+  if(isKorean)return;
+  document.title=translateText(document.title);
+  translateNode(document.body);
+  var obs=new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      if(m.type==='characterData')translateNode(m.target);
+      m.addedNodes&&m.addedNodes.forEach(function(n){translateNode(n);});
+    });
+    addOperatorFlag();
+  });
+  obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+window.HinaGlobal={isKorean:isKorean,lang:uiLang,country:country,flagSVG:flagSVG,flagSpan:flagSpan,translateText:translateText,rankName:rankName,pointsText:pointsText,rankText:rankText};
+})();
+
+</script>
 </head>
 <body>
 <header>
@@ -661,7 +861,7 @@ async function fetchRankingDocs(){
   const r=await fetch(RANK_API+'/rankings?pageSize=300&key='+RANK_KEY);
   if(!r.ok)throw new Error('fetch');
   const data=await r.json();
-  return (data.documents||[]).map(d=>{const f=d.fields||{};return{nick:(f.nick||{}).stringValue||'',points:Number((f.points||{}).integerValue||0),app:(f.app||{}).stringValue||'',season:(f.season||{}).stringValue||'',day:(f.day||{}).stringValue||''}});
+  return (data.documents||[]).map(d=>{const f=d.fields||{};return{nick:(f.nick||{}).stringValue||'',points:Number((f.points||{}).integerValue||0),app:(f.app||{}).stringValue||'',season:(f.season||{}).stringValue||'',day:(f.day||{}).stringValue||'',country:(f.country||{}).stringValue||'KR'}});
 }
 async function submitRanking(app,season,nick,points,mineNorm){
   const norm=normNick(nick);
@@ -671,7 +871,7 @@ async function submitRanking(app,season,nick,points,mineNorm){
   const now=new Date();
   const dayStr=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
   const slot=Math.floor(new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime()/86400000)%2;
-  const body={fields:{nick:{stringValue:nick},points:{integerValue:String(points)},app:{stringValue:app+'-pending'},season:{stringValue:season},day:{stringValue:dayStr}}};
+  const body={fields:{nick:{stringValue:nick},points:{integerValue:String(points)},app:{stringValue:app+'-pending'},season:{stringValue:season},day:{stringValue:dayStr},country:{stringValue:window.HinaGlobal.country}}};
   const r=await fetch(RANK_API+'/rankings/'+rankDocId(app,season,norm+'_p'+slot)+'?key='+RANK_KEY,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!r.ok)throw new Error('submit');
 }
@@ -696,7 +896,7 @@ function rankingHTML(list){
   ];
   return list.map((x,i)=>{
     const rk=rankInfo(x.points);
-    const line='<span style="flex:0 0 52px;text-align:right">'+(i+1)+'위</span><span style="flex:0 0 44px;display:flex;align-items:center;justify-content:center;line-height:0">'+rankBadge(rk.cur,({'3봉왕관':33,'금관':32,'은관':30,'동관':29,'달':28,'별':27,'해골':38}[rk.cur.name]||38))+'</span><span style="flex:0 0 auto">'+rk.cur.name+'</span><b style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left;font-size:20px;font-weight:900">'+x.nick.replace(/[<>&"]/g,'')+'</b><span style="flex:0 0 auto;margin-left:auto">'+x.points.toLocaleString()+'점</span>';
+    const line='<span style="flex:0 0 52px;text-align:right">'+window.HinaGlobal.rankText(i+1)+'</span><span style="flex:0 0 44px;display:flex;align-items:center;justify-content:center;line-height:0">'+rankBadge(rk.cur,({'3봉왕관':33,'금관':32,'은관':30,'동관':29,'달':28,'별':27,'해골':38}[rk.cur.name]||38))+'</span><span style="flex:0 0 auto">'+window.HinaGlobal.rankName(rk.cur.name)+'</span><b style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left;font-size:20px;font-weight:900">'+x.nick.replace(/[<>&"]/g,'')+'</b><span style="flex:0 0 auto;margin-left:auto">'+window.HinaGlobal.pointsText(x.points)+'</span>'+window.HinaGlobal.flagSpan(x.country);
     return '<span style="'+(i<3?rowStyles[i]:'display:flex;align-items:center;gap:10px;padding:8px 14px;margin:6px 0;border-radius:12px;white-space:nowrap;text-align:left')+'">'+line+'</span>';
   }).join('');
 }
@@ -803,7 +1003,7 @@ function renderCommentItem(c,isReply){
     dateEl.textContent=commentDateText(c.ts);
     head.appendChild(nickEl);
     head.appendChild(rankEl);
-    head.appendChild(dateEl);
+    head.appendChild(dateEl);const flagEl=document.createElement('span');flagEl.innerHTML=window.HinaGlobal.flagSpan(c.country,true);flagEl.style.marginLeft='6px';head.appendChild(flagEl);
     const textEl=document.createElement('div');
     textEl.className='comment-text';
     textEl.textContent=c.text;
@@ -880,7 +1080,7 @@ async function loadComments(){
         text:(f.text||{}).stringValue||'',
         app:(f.app||{}).stringValue||'',
         points:Number((f.points||{}).integerValue||0),
-        ts:Number((f.ts||{}).integerValue||0)
+        ts:Number((f.ts||{}).integerValue||0),country:(f.country||{}).stringValue||'KR'
       };
     }).filter(c=>c.app===COMMENT_APP&&c.nick&&c.text&&!hasBadWord(c.text))
       .sort((a,b)=>a.ts-b.ts)
@@ -918,7 +1118,7 @@ async function submitComment(parentId,replyInput,replyBtn){
       text:{stringValue:text},
       app:{stringValue:COMMENT_APP},
       points:{integerValue:String(points)},
-      ts:{integerValue:String(Date.now())}
+      ts:{integerValue:String(Date.now())},country:{stringValue:window.HinaGlobal.country}
     }};
     if(parentId)body.fields.parentId={stringValue:parentId};
     const r=await fetch(RANK_API+'/comments?key='+RANK_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
