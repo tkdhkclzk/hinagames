@@ -264,7 +264,7 @@ function flagSVG(code){
   var inner='';
   if(code==='JP')inner='<rect width="36" height="24" fill="#fff"/><circle cx="18" cy="12" r="6" fill="#bc002d"/>';
   else if(code==='US'){inner='<rect width="36" height="24" fill="#fff"/>';for(var j=0;j<7;j++)inner+='<rect y="'+(j*3.7)+'" width="36" height="1.85" fill="#b22234"/>';inner+='<rect width="15" height="13" fill="#3c3b6e"/><g fill="#fff">';[2,6,10].forEach(function(y){[2.5,6,9.5,13].forEach(function(x){inner+='<circle cx="'+x+'" cy="'+y+'" r="1"/>';});});inner+='</g>';}
-  else if(code==='KR')inner='<rect width="36" height="24" fill="#fff"/><path d="M12 12a6 6 0 0 1 12 0z" fill="#cd2e3a"/><path d="M12 12a6 6 0 0 0 12 0z" fill="#0047a0"/><circle cx="15" cy="12" r="3" fill="#cd2e3a"/><circle cx="21" cy="12" r="3" fill="#0047a0"/><g stroke="#000" stroke-width="1.6"><path d="M3 4h6M3 7h6M3 10h6M27 14h6M27 17h6M27 20h6M27 4h2.5M30.5 4H33M27 7h6M27 10h2.5M30.5 10H33M3 14h2.5M6.5 14H9M3 17h6M3 20h2.5M6.5 20H9"/></g>';
+  else if(code==='KR')inner='<rect width="36" height="24" fill="#fff"/><path d="M12 12a6 6 0 0 1 12 0z" fill="#cd2e3a"/><path d="M12 12a6 6 0 0 0 12 0z" fill="#0047a0"/><circle cx="15" cy="12" r="3" fill="#cd2e3a"/><circle cx="21" cy="12" r="3" fill="#0047a0"/><g transform="translate(7.6 5.1) rotate(-56.3)" fill="#000"><rect x="-3.2" y="-2.10" width="6.4" height="1.15"/><rect x="-3.2" y="-0.55" width="6.4" height="1.15"/><rect x="-3.2" y="1.00" width="6.4" height="1.15"/></g><g transform="translate(28.4 5.1) rotate(56.3)" fill="#000"><rect x="-3.2" y="-2.10" width="2.75" height="1.15"/><rect x="0.45" y="-2.10" width="2.75" height="1.15"/><rect x="-3.2" y="-0.55" width="6.4" height="1.15"/><rect x="-3.2" y="1.00" width="2.75" height="1.15"/><rect x="0.45" y="1.00" width="2.75" height="1.15"/></g><g transform="translate(7.6 18.9) rotate(56.3)" fill="#000"><rect x="-3.2" y="-2.10" width="6.4" height="1.15"/><rect x="-3.2" y="-0.55" width="2.75" height="1.15"/><rect x="0.45" y="-0.55" width="2.75" height="1.15"/><rect x="-3.2" y="1.00" width="6.4" height="1.15"/></g><g transform="translate(28.4 18.9) rotate(-56.3)" fill="#000"><rect x="-3.2" y="-2.10" width="2.75" height="1.15"/><rect x="0.45" y="-2.10" width="2.75" height="1.15"/><rect x="-3.2" y="-0.55" width="2.75" height="1.15"/><rect x="0.45" y="-0.55" width="2.75" height="1.15"/><rect x="-3.2" y="1.00" width="2.75" height="1.15"/><rect x="0.45" y="1.00" width="2.75" height="1.15"/></g>';
   else if(code==='TH')inner='<rect width="36" height="24" fill="#a51931"/><rect y="4" width="36" height="16" fill="#fff"/><rect y="8" width="36" height="8" fill="#2d2a4a"/>';
   else if(code==='ID'||code==='MC')inner='<rect width="36" height="12" fill="#e70011"/><rect y="12" width="36" height="12" fill="#fff"/>';
   else if(code==='VN')inner='<rect width="36" height="24" fill="#da251d"/><path d="M18 5l2.1 4.6 5 .5-3.7 3.4 1 4.9L18 15.9l-4.4 2.5 1-4.9-3.7-3.4 5-.5z" fill="#ff0"/>';
@@ -1861,7 +1861,7 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
 <script>
 // 숨은그림찾기: 재미모드 밑 버튼으로 전체 화면을 열고, 물건 5개를 찾으면 하루 1번 +30점 (닉네임 없으면 플레이만)
 (function(){
-  var SCENES=[{src:"hidden.jpg",items:[["🦉","부엉이",259,236],["🐌","달팽이",57,713],["🔍","돋보기",420,801],["🐰","토끼",137,947],["🐱","고양이",280,947],["🦋","파란 나비",862,908],["🐦","새집",190,79]]},{src:"hidden2.jpg",items:[["🦉","부엉이",89,88],["🔍","돋보기",595,877],["🐌","달팽이",620,955],["🐶","강아지",337,941],["🐓","수탉",711,875],["🐱","지붕 위 고양이",412,347]]},{src:"hidden3.jpg",items:[["🕊️","갈매기",703,39],["🦉","부엉이",63,93],["🐚","조개",428,955],["⭐","불가사리",711,944],["🐶","강아지",430,805],["🧺","바구니",866,843],["🛟","파란 통",820,553]]},{src:"hidden4.jpg",items:[["🔍","돋보기",322,919],["📖","책",282,905],["🏮","석등",475,919],["🐌","달팽이",238,913],["🐶","강아지",123,821],["🧺","감 바구니",34,732]]},{src:"hidden5.jpg",items:[["🦉","부엉이",879,138],["⛄","눈사람",231,614],["🏮","등불",708,567],["🐰","토끼",325,957],["🦢","백로",784,949],["🐱","고양이",151,949]]}]; // 그림 5장 확정, 좌표는 0~1000 기준, 작은 물건만 찾기
+  var SCENES=[{src:"hidden.jpg",items:[["🦉","부엉이",259,236],["🐌","달팽이",57,713],["🔍","돋보기",420,801],["🐰","토끼",137,947],["🐱","고양이",280,947],["🦋","파란 나비",862,908],["👵","책 읽는 할머니",289,429]]},{src:"hidden2.jpg",items:[["🦉","부엉이",89,88],["🔍","돋보기",595,877],["🪁","연",637,73],["🐶","자는 강아지",337,941],["🐓","흰 수탉",711,875],["🐱","지붕 위 고양이",473,354]]},{src:"hidden3.jpg",items:[["🕊️","갈매기",703,39],["🦉","부엉이",63,93],["🐚","조개",428,955],["⭐","불가사리",711,944],["🐶","강아지",430,805],["🪤","통발",545,882],["🛟","파란 통",820,553]]},{src:"hidden4.jpg",items:[["🔍","돋보기",340,922],["🏮","석등",475,919],["🐶","강아지",123,821],["🪁","연",693,65],["🛝","그네",113,640],["👒","밀짚모자",434,938]]},{src:"hidden5.jpg",items:[["🦉","부엉이",879,138],["⛄","눈사람",231,614],["🏮","등불",708,567],["🐰","토끼",325,957],["🦢","백로",784,949],["🐱","자는 고양이",151,949]]}]; // 그림 5장 확정, 좌표는 0~1000 기준, 작은 물건만 찾기
   var sceneIdx=Math.floor(Math.random()*SCENES.length);
   var targets=[],found=new Set(),lastCombo='',downX=0,downY=0,bodyOverflow='',lastOpener=null,nextTimer=null;
   var box=document.getElementById('hiddenGameBox'),viewport=document.getElementById('hiddenGameViewport'),
@@ -1887,12 +1887,12 @@ window.alert=function(t){var d=document.createElement('div');d.style.cssText='po
     setTimeout(function(){mag.remove();rip.remove();},650);
   }
   function renderTargets(){
-    var src=SCENES[sceneIdx].src,ratio=SCENES[sceneIdx].ratio||1.333,cropH=14*ratio;
+    var src=SCENES[sceneIdx].src,ratio=SCENES[sceneIdx].ratio||1.333,cropH=8*ratio;
     text.innerHTML='찾아 보세요:<br>'+targets.map(function(o){
       var isFound=found.has(o[1]);
-      var px=Math.max(0,Math.min(100,(o[2]/10-7)/86*100));
+      var px=Math.max(0,Math.min(100,(o[2]/10-4)/92*100));
       var py=Math.max(0,Math.min(100,(o[3]/10-cropH/2)/(100-cropH)*100));
-      return '<span class="hidden-target'+(isFound?' found':'')+'" aria-label="'+o[1]+(isFound?' 찾음':'')+'"><span class="hidden-target-thumb" style="background-image:url('+src+');background-size:714.29% '+(10000/cropH).toFixed(2)+'%;background-position:'+px.toFixed(2)+'% '+py.toFixed(2)+'%"><span class="hidden-target-check">✓</span></span><span class="hidden-target-name">'+o[1]+'</span>'+(isFound?'<span aria-hidden="true">✓</span>':'')+'</span>';
+      return '<span class="hidden-target'+(isFound?' found':'')+'" aria-label="'+o[1]+(isFound?' 찾음':'')+'"><span class="hidden-target-thumb" style="background-image:url('+src+');background-size:1250% '+(10000/cropH).toFixed(2)+'%;background-position:'+px.toFixed(2)+'% '+py.toFixed(2)+'%"><span class="hidden-target-check">✓</span></span><span class="hidden-target-name">'+o[1]+'</span>'+(isFound?'<span aria-hidden="true">✓</span>':'')+'</span>';
     }).join('')+'<br>다 찾으면 <b>+30점</b> (하루 1번)';
   }
   function start(){
